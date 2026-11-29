@@ -60,7 +60,15 @@ Add new ideas at the bottom. Pick only questions with a clear, well-established 
 - [x] How do glow sticks glow? → ep_055_how_do_glow_sticks_glow
 - [x] How do rockets move in empty space? → ep_056_how_do_rockets_move_in_empty_space
 - [x] Why are sunsets red? → ep_057_why_are_sunsets_red
-- [ ] How does a microwave heat food?
-- [ ] How do submarines sink and rise?
-- [ ] How do our eyes see color?
-- [ ] How do hummingbirds hover?
+- [x] How does a microwave heat food? → ep_058_how_does_a_microwave_heat_food
+- [x] How do submarines sink and rise? → ep_059_how_do_submarines_sink_and_rise
+- [x] How do our eyes see color? → ep_060_how_do_our_eyes_see_color
+- [x] How do hummingbirds hover? → ep_061_how_do_hummingbirds_hover
+- [ ] How do geckos climb walls?
+- [ ] How do noise-cancelling headphones work?
+- [ ] Why is the sea blue?
+- [ ] How do solar panels make electricity?
+- [ ] Why do our fingers wrinkle in water?
+- [ ] How do cats land on their feet?
+- [ ] Why does a rubbed balloon stick to the wall?
+- [ ] How does a fridge keep food cold?
