@@ -64,11 +64,19 @@ Add new ideas at the bottom. Pick only questions with a clear, well-established 
 - [x] How do submarines sink and rise? → ep_059_how_do_submarines_sink_and_rise
 - [x] How do our eyes see color? → ep_060_how_do_our_eyes_see_color
 - [x] How do hummingbirds hover? → ep_061_how_do_hummingbirds_hover
-- [ ] How do geckos climb walls?
-- [ ] How do noise-cancelling headphones work?
-- [ ] Why is the sea blue?
-- [ ] How do solar panels make electricity?
+- [x] How do geckos climb walls? → ep_062_how_do_geckos_climb_walls
+- [x] How do noise-cancelling headphones work? → ep_063_how_do_noise_cancelling_headphones_work
+- [x] Why is the sea blue? → ep_064_why_is_the_sea_blue
+- [x] How do solar panels make electricity? → ep_065_how_do_solar_panels_make_electricity
 - [ ] Why do our fingers wrinkle in water?
 - [ ] How do cats land on their feet?
 - [ ] Why does a rubbed balloon stick to the wall?
 - [ ] How does a fridge keep food cold?
+- [ ] What causes the tides?
+- [ ] How do octopuses change color?
+- [ ] Why do we get hiccups?
+- [ ] What makes the northern lights glow?
+- [ ] Why do cats purr?
+- [ ] Why does soda fizz?
+- [ ] How do mirrors work?
+- [ ] Why do we yawn?
