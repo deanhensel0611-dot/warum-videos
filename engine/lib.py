@@ -4760,3 +4760,339 @@ def light_bulb(c, x, y, s, on=0.0, alpha=255):
     c.drawRoundRect(skia.Rect(-44, 80, 44, 150), 12, 12, lin(c, (0, 80, 0, 150), [col('#d8dee8', a), col('#8a97ad', a)]))
     for k in range(3): c.drawLine(-44, 98 + k * 18, 44, 98 + k * 18, P(color=col('#6a7890', a), stroke=4))
     c.restore()
+
+# ---------------- ep_066+: wrinkly fingers ----------------
+def _pad_outline(s=1.0):
+    p = skia.Path(); p.moveTo(-80, 520); p.lineTo(-80, 90); p.cubicTo(-80, 10, -44, -18, 0, -18)
+    p.cubicTo(44, -18, 80, 10, 80, 90); p.lineTo(80, 520); p.close(); return p
+
+def finger_pad(c, x, y, s, wrinkle=0.0, alpha=255, skin='#f2c9a6', wet=0.0, rot=0.0, smooth_mark=0.0):
+    """Plain finger, palm side towards the viewer, pointing UP, tip at (x, y), ~520*s long.
+    wrinkle 0..1 grows ridges on the fingertip pad (water wrinkles); wet 0..1 adds shiny water highlights."""
+    a = int(alpha); c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s)
+    fp = _pad_outline()
+    c.drawPath(fp.makeOffset(0, 10) if hasattr(fp, 'makeOffset') else fp, P(color=col('#0b1a3a', int(a * 0.18)), blur=10))
+    sk2 = mix_hx(skin, '#e9d6e6', 0.35 * wrinkle)
+    c.drawPath(fp, lin(c, (-80, 0, 80, 0), [col(mix_hx(sk2, '#c98a6a', 0.32), a), col(mix_hx(sk2, '#ffffff', 0.22), a), col(mix_hx(sk2, '#c98a6a', 0.38), a)], vertical=False))
+    c.save(); c.clipPath(fp, doAntiAlias=True)
+    # pad bulge
+    c.drawOval(skia.Rect(-70, -10, 70, 190), rad(-10, 70, 120, [col('#ffffff', int(a * 0.22)), col('#ffffff', 0)]))
+    # joint creases
+    for yy in (250, 268, 430, 446):
+        c.drawArc(skia.Rect(-78, yy - 10, 78, yy + 10), 15, 150, False, P(color=col('#b07858', int(a * 0.55)), stroke=4))
+    if wrinkle > 0:
+        w = clamp(wrinkle)
+        for i in range(7):
+            yy = 18 + i * 26
+            pth = skia.Path(); first = True
+            for j in range(25):
+                xx = -78 + j * 6.5
+                yv = yy + 7 * math.sin(xx * 0.05 + i * 1.7) + 4 * math.sin(xx * 0.13 + i)
+                (pth.moveTo if first else pth.lineTo)(xx, yv); first = False
+            c.drawPath(pth, P(color=col('#ffffff', int(a * 0.35 * w)), stroke=5))
+            c.save(); c.translate(0, -4)
+            c.drawPath(pth, P(color=col('#a86a52', int(a * (0.75 - 0.06 * i) * w)), stroke=4.5 - 0.25 * i, blur=0.6))
+            c.restore()
+        for i in range(2):   # two soft vertical folds
+            xx = -28 + i * 56
+            pth = skia.Path(); pth.moveTo(xx, 30); pth.cubicTo(xx + 18, 80, xx - 18, 130, xx + 8, 185)
+            c.drawPath(pth, P(color=col('#a86a52', int(a * 0.22 * w)), stroke=3, blur=1))
+    if wet > 0:
+        for (dx, dy, r) in ((-38, 60, 9), (30, 120, 7), (-10, 170, 6), (44, 40, 5)):
+            c.drawCircle(dx, dy, r, P(color=col('#dff3ff', int(a * 0.8 * wet))))
+            c.drawCircle(dx - r * 0.3, dy - r * 0.3, r * 0.35, P(color=col('#ffffff', int(a * wet))))
+    c.restore()
+    c.drawPath(fp, P(color=col('#b9805e', a), stroke=4))
+    c.restore()
+
+def skin_vessels(c, x0, y0, x1, y1, t, squeeze=0.0, wrinkle=0.0, signal=0.0, alpha=255):
+    """Fingertip skin cross-section (top = surface at y0). Blood vessels narrow with squeeze 0..1,
+    the surface buckles into ridges with wrinkle 0..1, signal 0..1 sends pulses along a yellow nerve."""
+    a = int(alpha); w_ = x1 - x0
+    def surf(x):
+        return y0 + 26 * clamp(wrinkle) * (0.5 - 0.5 * math.cos((x - x0) / w_ * math.pi * 10))
+    top = skia.Path(); top.moveTo(x0, y1)
+    for i in range(121):
+        xx = lerp(x0, x1, i / 120); top.lineTo(xx, surf(xx))
+    top.lineTo(x1, y1); top.close()
+    c.save(); c.clipPath(top, doAntiAlias=True)
+    c.drawRect(skia.Rect(x0, y0 - 40, x1, y1), lin(c, (0, y0, 0, y1), [col('#f6d2b8', a), col('#eab49a', a), col('#e59a8a', a)], pos=[0, 0.35, 1]))
+    ep = y0 + 70
+    c.drawRect(skia.Rect(x0, y0 - 40, x1, ep), lin(c, (0, y0, 0, ep), [col('#fbe3d0', a), col('#f3c6aa', a)]))
+    c.restore()
+    edge = skia.Path(); edge.moveTo(x0, surf(x0))
+    for i in range(121):
+        xx = lerp(x0, x1, i / 120); edge.lineTo(xx, surf(xx))
+    c.drawPath(edge, P(color=col('#b9805e', a), stroke=5))
+    c.drawLine(x0, ep + 6, x1, ep + 6, P(color=col('#d89a82', int(a * 0.6)), stroke=3))
+    # blood vessels
+    for k, vy in enumerate((y0 + 170, y0 + 300)):
+        r0 = 34 if k == 0 else 26
+        r = r0 * (1 - 0.6 * clamp(squeeze))
+        c.drawRoundRect(skia.Rect(x0 - 20, vy - r, x1 + 20, vy + r), r, r, lin(c, (0, vy - r, 0, vy + r), [col('#ff8a9a', a), col('#d63a54', a), col('#a8243c', a)]))
+        c.drawLine(x0, vy - r * 0.45, x1, vy - r * 0.45, P(color=col('#ffffff', int(a * 0.25)), stroke=max(2, r * 0.18)))
+        n = 7
+        for j in range(n):
+            u = ((t * (0.22 - 0.08 * squeeze)) + j / n + k * 0.37) % 1
+            bx = lerp(x0 + 10, x1 - 10, u)
+            c.drawOval(skia.Rect(bx - r * 0.55, vy - r * 0.42, bx + r * 0.55, vy + r * 0.42), P(color=col('#ffd0d6', int(a * 0.7))))
+    # nerve
+    ny = y0 + 400
+    c.drawLine(x0, ny, x1, ny, P(color=col('#f2c94c', a), stroke=12))
+    c.drawLine(x0, ny - 3, x1, ny - 3, P(color=col('#fff2b0', int(a * 0.7)), stroke=3))
+    if signal > 0:
+        for j in range(3):
+            u = (t * 0.7 + j / 3) % 1; px = lerp(x0, x1, u)
+            c.drawCircle(px, ny, 26, P(color=col('#ffd23f', int(a * 0.55 * signal)), blur=8))
+            c.drawCircle(px, ny, 11, P(color=col('#ffffff', int(a * signal))))
+    return ny
+
+def marble(c, x, y, r, colr='#2f9bff', alpha=255, wet=0.0):
+    """Plain glass marble with a coloured swirl."""
+    a = int(alpha)
+    c.drawCircle(x, y + r * 0.15, r, P(color=col('#0b1a3a', int(a * 0.2)), blur=r * 0.15))
+    c.drawCircle(x, y, r, rad(x - r * 0.35, y - r * 0.4, r * 1.7, [col('#ffffff', a), col(mix_hx(colr, '#ffffff', 0.55), a), col(mix_hx(colr, '#1b2a4a', 0.25), a)], [0, 0.4, 1]))
+    sw = skia.Path(); sw.moveTo(x - r * 0.7, y + r * 0.2); sw.cubicTo(x - r * 0.2, y - r * 0.6, x + r * 0.2, y + r * 0.6, x + r * 0.7, y - r * 0.2)
+    c.drawPath(sw, P(color=col(colr, int(a * 0.9)), stroke=r * 0.22))
+    c.drawCircle(x - r * 0.38, y - r * 0.42, r * 0.2, P(color=col('#ffffff', int(a * 0.85)), blur=1))
+    if wet > 0:
+        c.drawCircle(x + r * 0.45, y + r * 0.35, r * 0.12, P(color=col('#dff3ff', int(a * wet))))
+
+def tire_tread(c, x, y, s, t, water=0.0, alpha=255):
+    """Top view of a tyre's contact strip with diagonal grooves; water 0..1 shows water squeezed out along the grooves."""
+    a = int(alpha); c.save(); c.translate(x, y); c.scale(s, s)
+    body = skia.Rect(-150, -330, 150, 330)
+    c.drawRoundRect(body.makeOffset(0, 10), 40, 40, P(color=col('#0b1a3a', int(a * 0.3)), blur=12))
+    c.drawRoundRect(body, 40, 40, lin(c, (-150, 0, 150, 0), [col('#2a2f3a', a), col('#454c5c', a), col('#2a2f3a', a)], vertical=False))
+    c.save(); c.clipRRect(skia.RRect.MakeRectXY(body, 40, 40), doAntiAlias=True)
+    off = (t * 120) % 110
+    for i in range(-4, 9):
+        yy = -330 + i * 110 + off
+        for sgn in (-1, 1):
+            g = skia.Path(); g.moveTo(0, yy); g.lineTo(sgn * 160, yy - 90)
+            c.drawPath(g, P(color=col('#14171e', a), stroke=26))
+            if water > 0:
+                for j in range(3):
+                    u = ((t * 0.9 + j / 3 + i * 0.13) % 1)
+                    c.drawCircle(sgn * 160 * u, yy - 90 * u, 9, P(color=col('#7fd0ff', int(a * water * (1 - u * 0.5)))))
+    c.drawLine(0, -330, 0, 330, P(color=col('#14171e', a), stroke=22))
+    c.restore()
+    c.drawRoundRect(body, 40, 40, P(color=col('#1b2a4a', a), stroke=5))
+    c.restore()
+
+# ---------------- ep_067+: falling cat (righting reflex) ----------------
+CAT_FUR = '#e39a52'; CAT_BELLY = '#f7e3c6'; CAT_STRIPE = '#b8692e'
+
+def _cat_half(c, cx, ry, rx, roll, a, front, tuck, head=False):
+    cr = math.cos(math.radians(roll)); sr = math.sin(math.radians(roll))
+    # legs (drawn first so the body hides their roots)
+    L = lerp(112, 46, clamp(tuck)) * cr
+    for k, dx in enumerate((-24, 26) if front else (-30, 22)):
+        far = (k == 0) == (sr >= 0)
+        lx = cx + dx + (10 if far else 0); ly = ry * 0.35 * cr
+        fwd = (28 if front else -20) * clamp(tuck)
+        ex, ey = lx + fwd, ly + L
+        colr = mix_hx(CAT_FUR, '#1b2a4a', 0.22) if far else CAT_FUR
+        c.drawLine(lx, ly, ex, ey, P(color=col(colr, a), stroke=30))
+        c.drawCircle(ex, ey, 17, P(color=col(mix_hx(CAT_BELLY, '#1b2a4a', 0.2) if far else CAT_BELLY, a)))
+    # body
+    bp = skia.Path(); bp.addOval(skia.Rect(cx - rx, -ry, cx + rx, ry))
+    c.drawPath(bp, P(color=col(CAT_BELLY, a)))
+    c.save(); c.clipPath(bp, doAntiAlias=True)
+    dy = -cr * ry * 0.55
+    c.drawOval(skia.Rect(cx - rx - 10, dy - ry * 1.05, cx + rx + 10, dy + ry * 1.05), P(color=col(CAT_FUR, a)))
+    for i in range(3):   # tabby stripes on the back side
+        sx = cx - rx * 0.5 + i * rx * 0.5
+        yb = -cr * ry * 0.95
+        c.drawLine(sx, yb, sx + 8, yb + cr * ry * 0.55, P(color=col(CAT_STRIPE, int(a * 0.8 * abs(cr))), stroke=12))
+    c.drawOval(skia.Rect(cx - rx * 0.7, -ry * 0.75, cx + rx * 0.3, -ry * 0.25), P(color=col('#ffffff', int(a * 0.12)), blur=6))
+    c.restore()
+
+def falling_cat(c, x, y, s, roll_front=180.0, roll_back=180.0, tuck_front=0.0, tuck_back=0.0, bend=0.0, rot=0.0, alpha=255, t=0.0):
+    """Plain ginger tabby cat in side view, facing right, (x, y) = waist. roll_* = roll of the front / back half about
+    the spine in degrees (0 = feet down, 180 = feet up), tuck_* 0..1 pulls those legs in, bend 0..1 = V-bend at the waist.
+    Natural eye, no smile. Used to show the righting reflex."""
+    a = int(alpha); c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s)
+    th = 22 * clamp(bend)
+    # back half + tail
+    c.save(); c.rotate(th)
+    crb = math.cos(math.radians(roll_back))
+    tp = skia.Path(); tp.moveTo(-148, -crb * 10)
+    tp.cubicTo(-215, -crb * 10 - 20, -235, -crb * 70 + 10 * math.sin(t * 3), -205, -crb * 115)
+    c.drawPath(tp, P(color=col(CAT_FUR, a), stroke=24))
+    c.drawPath(tp, P(color=col(CAT_STRIPE, int(a * 0.5)), stroke=4))
+    _cat_half(c, -62, 54, 100, roll_back, a, False, tuck_back)
+    c.restore()
+    # front half + head
+    c.save(); c.rotate(-th)
+    _cat_half(c, 52, 58, 100, roll_front, a, True, tuck_front)
+    crf = math.cos(math.radians(roll_front)); srf = math.sin(math.radians(roll_front))
+    hx, hy = 175, -crf * 38
+    for ex in (-26, 22):   # ears point to the back side
+        ep = skia.Path(); ep.moveTo(hx + ex - 20, hy - crf * 30); ep.lineTo(hx + ex + 4, hy - crf * 92); ep.lineTo(hx + ex + 24, hy - crf * 30); ep.close()
+        c.drawPath(ep, P(color=col(CAT_FUR, a)))
+        ip = skia.Path(); ip.moveTo(hx + ex - 9, hy - crf * 40); ip.lineTo(hx + ex + 4, hy - crf * 76); ip.lineTo(hx + ex + 14, hy - crf * 40); ip.close()
+        c.drawPath(ip, P(color=col('#f2b8a0', a)))
+    c.drawOval(skia.Rect(hx - 62, hy - 56, hx + 62, hy + 54), P(color=col(CAT_FUR, a)))
+    c.drawOval(skia.Rect(hx - 10, hy - crf * 6 - 20, hx + 70, hy - crf * 6 + 40), P(color=col(CAT_BELLY, a)))
+    c.drawOval(skia.Rect(hx - 62, hy - 56, hx + 62, hy + 54), P(color=col('#9a5a26', int(a * 0.6)), stroke=3))
+    # eye (natural: green iris, dark slit) + nose
+    ey = hy - crf * 14
+    c.drawOval(skia.Rect(hx + 14, ey - 13, hx + 40, ey + 13), P(color=col('#b7d36a', a)))
+    c.drawOval(skia.Rect(hx + 24, ey - 11, hx + 31, ey + 11), P(color=col('#1b2a4a', a)))
+    c.drawCircle(hx + 61, hy + crf * 6, 7, P(color=col('#d9787a', a)))
+    for k in (-1, 1):
+        c.drawLine(hx + 52, hy + crf * 14, hx + 100, hy + crf * 14 + k * 10, P(color=col('#ffffff', int(a * 0.8)), stroke=2))
+    c.restore()
+    c.restore()
+
+def spinner(c, x, y, arm, ang, alpha=255, colr='#ff5c85'):
+    """Top view of a spinning bar with two weights (skater-arms analogy). arm = reach of the weights."""
+    a = int(alpha)
+    c.drawCircle(x, y, arm + 60, P(color=col('#ffffff', int(a * 0.12))))
+    dx, dy = math.cos(ang) * arm, math.sin(ang) * arm
+    c.drawLine(x - dx, y - dy, x + dx, y + dy, P(color=col('#c9d3e2', a), stroke=12))
+    c.drawCircle(x, y, 26, P(color=col('#1b2a4a', a)))
+    c.drawCircle(x, y, 26, P(color=col('#ffffff', a), stroke=4))
+    for sgn in (-1, 1):
+        bx, by = x + sgn * dx, y + sgn * dy
+        c.drawCircle(bx, by, 34, rad(bx - 10, by - 10, 50, [col('#ffffff', a), col(colr, a)]))
+
+# ---------------- ep_068+: static electricity ----------------
+def hair_head(c, x, y, s, t=0.0, frizz=0.0, alpha=255, hair='#5a3a26', skin='#f2c9a6', n=26, seed=5):
+    """Plain head seen from behind (no face), (x, y) = head centre, ~300*s wide. frizz 0..1 lifts the hair strands
+    so they stand up and spread apart (static)."""
+    a = int(alpha); rnd = random.Random(seed); c.save(); c.translate(x, y); c.scale(s, s)
+    c.drawRoundRect(skia.Rect(-70, 120, 70, 260), 40, 40, P(color=col(mix_hx(skin, '#c98a6a', 0.25), a)))   # neck
+    c.drawOval(skia.Rect(-190, 30, -150, 110), P(color=col(skin, a))); c.drawOval(skia.Rect(150, 30, 190, 110), P(color=col(skin, a)))  # ears
+    c.drawOval(skia.Rect(-160, -170, 160, 190), P(color=col(skin, a)))
+    hp = skia.Path(); hp.addOval(skia.Rect(-168, -182, 168, 150))
+    c.drawPath(hp, lin(c, (0, -182, 0, 150), [col(mix_hx(hair, '#ffffff', 0.12), a), col(hair, a), col(mix_hx(hair, '#000000', 0.25), a)]))
+    fz = clamp(frizz)
+    for i in range(n):
+        ang = lerp(-160, -20, i / (n - 1)) + rnd.uniform(-4, 4)
+        r0 = 150
+        r0 = lerp(120, 150, fz)
+        bx, by = math.cos(math.radians(ang)) * r0, math.sin(math.radians(ang)) * r0 - 16
+        # resting: strand lies along the head towards the neck; frizz: points straight out
+        rest = ang + (80 if ang > -90 else -80)
+        da = lerp(rest, ang, fz) + 6 * math.sin(t * 3 + i) * fz
+        L = lerp(34, 150 + rnd.uniform(-20, 30), fz)
+        ex, ey = bx + math.cos(math.radians(da)) * L, by + math.sin(math.radians(da)) * L
+        mx, my = (bx + ex) / 2 + math.cos(math.radians(da + 90)) * 12, (by + ey) / 2 + math.sin(math.radians(da + 90)) * 12
+        sp = skia.Path(); sp.moveTo(bx, by); sp.quadTo(mx, my, ex, ey)
+        c.drawPath(sp, P(color=col(mix_hx(hair, '#ffffff', 0.08 * (i % 3)), a), stroke=7))
+    c.restore()
+
+def atom_pair(c, x, y, r, shift=0.0, alpha=255, show_e=True):
+    """Neutral atom/molecule: positive core with a blue electron cloud; shift (-1..1) moves the cloud sideways (polarised)."""
+    a = int(alpha); dx = shift * r * 0.45
+    c.drawCircle(x + dx, y, r, rad(x + dx, y, r, [col('#7fd0ff', int(a * 0.55)), col('#2f9bff', int(a * 0.18))]))
+    c.drawCircle(x + dx, y, r, P(color=col('#2f9bff', int(a * 0.5)), stroke=2))
+    ion(c, x, y, r * 0.32, sign=1, alpha=a, colr='#ffd23f')
+    if show_e:
+        electron_dot(c, x + dx + r * 0.62, y - r * 0.3, r=r * 0.22, alpha=a)
+        electron_dot(c, x + dx + r * 0.2, y + r * 0.65, r=r * 0.22, alpha=a)
+
+def plain_wall(c, x0, alpha=255):
+    """Painted wall filling the canvas right of x0, with a soft edge shadow."""
+    a = int(alpha)
+    c.drawRect(skia.Rect(x0, 0, W, H), lin(c, (x0, 0, W, 0), [col('#f3efe6', a), col('#e4ddcf', a)], vertical=False))
+    c.drawRect(skia.Rect(x0 - 24, 0, x0, H), lin(c, (x0 - 24, 0, x0, 0), [col('#000000', 0), col('#000000', int(a * 0.12))], vertical=False))
+    c.drawLine(x0, 0, x0, H, P(color=col('#c9bfae', a), stroke=4))
+
+# ---------------- ep_069+: refrigerator heat pump ----------------
+def _zig(x0, x1, y0, y1, n):
+    pts = []
+    for i in range(n + 1):
+        y = lerp(y0, y1, i / n); pts += [(x0, y), (x1, y)] if i % 2 == 0 else [(x1, y), (x0, y)]
+    return pts
+
+_EVAP = [(165, -330)] + _zig(120, 200, -330, -120, 6)
+_TOCOMP = [(232, -120), (232, 370), (255, 370)]
+_COMP = [(345, 370), (370, 370)]
+_COND = _zig(370, 300, 260, -330, 10)
+_TOP = [(300, -380), (165, -380), (165, -330)]
+FRIDGE_LOOP = _EVAP + _TOCOMP + _COMP + _COND + _TOP
+_FB = [len(_EVAP) - 1, len(_EVAP) + len(_TOCOMP) - 1, len(_EVAP) + len(_TOCOMP) + len(_COMP) - 1,
+       len(_EVAP) + len(_TOCOMP) + len(_COMP) + len(_COND) - 1, len(FRIDGE_LOOP) - 2]
+
+def _poly_len(pts):
+    return [math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) for i in range(len(pts) - 1)]
+
+def poly_at(pts, u):
+    seg = _poly_len(pts); L = sum(seg); d = (u % 1.0) * L
+    for i, s_ in enumerate(seg):
+        if d <= s_ and s_ > 0:
+            f = d / s_; return lerp(pts[i][0], pts[i + 1][0], f), lerp(pts[i][1], pts[i + 1][1], f), i
+        d -= s_
+    return pts[-1][0], pts[-1][1], len(pts) - 2
+
+def fridge_section(c, x, y, s, t, flow=0.0, heat_in=0.0, heat_out=0.0, hi=None, door=0.0, alpha=255, food=True):
+    """Side cross-section of a fridge (door on the left, back on the right), (x, y) = centre, ~640*s wide, 900*s tall.
+    Shows the refrigerant loop: evaporator coil inside (cold, blue), compressor at the bottom back, condenser coil on the
+    outside back (hot, red). flow 0..1 shows refrigerant moving round the loop (blue -> red after the compressor ->
+    blue again after the narrow valve); heat_in = heat dots drifting from the food into the inner coil; heat_out = heat
+    dots leaving the back coil; hi = 'evap' | 'comp' | 'cond' | 'valve' highlights a part; door 0..1 swings the door open."""
+    a = int(alpha); c.save(); c.translate(x, y); c.scale(s, s)
+    body = skia.Rect(-260, -450, 260, 450)
+    c.drawRoundRect(body.makeOffset(0, 14), 36, 36, P(color=col('#0b1a3a', int(a * 0.25)), blur=16))
+    c.drawRoundRect(body, 36, 36, lin(c, (-260, 0, 260, 0), [col('#ffffff', a), col('#dfe6ef', a)], vertical=False))
+    inner = skia.Rect(-215, -405, 215, 405)
+    c.drawRoundRect(inner, 18, 18, lin(c, (0, -405, 0, 405), [col('#e9f6ff', a), col('#cfe8fb', a)]))
+    for yy in (-150, 120):
+        c.drawLine(-215, yy, 150, yy, P(color=col('#9fc4e6', a), stroke=8))
+    if food:
+        # bottle, apple, box
+        c.drawRoundRect(skia.Rect(-170, -40, -110, 112), 20, 20, lin(c, (-170, 0, -110, 0), [col('#7fd0ff', a), col('#2f9bff', a)], vertical=False))
+        c.drawRect(skia.Rect(-155, -80, -125, -40), P(color=col('#2f9bff', a)))
+        c.drawCircle(-30, 72, 44, rad(-45, 55, 70, [col('#ff8a9a', a), col('#e0283c', a)]))
+        c.drawLine(-30, 30, -24, 12, P(color=col('#6b4a2a', a), stroke=6))
+        c.drawRoundRect(skia.Rect(-180, 210, -20, 395), 14, 14, lin(c, (0, 210, 0, 395), [col('#ffd23f', a), col('#f0a92c', a)]))
+        c.drawRoundRect(skia.Rect(10, 280, 120, 395), 14, 14, lin(c, (0, 280, 0, 395), [col('#9be37a', a), col('#4fae3c', a)]))
+    # door seen from the side (left edge)
+    c.save(); c.translate(-260, -450); c.rotate(35 * clamp(door))
+    c.drawRoundRect(skia.Rect(-34, 0, 0, 900), 12, 12, lin(c, (-34, 0, 0, 0), [col('#c9d3e2', a), col('#ffffff', a)], vertical=False))
+    c.drawRoundRect(skia.Rect(-34, 0, 0, 900), 12, 12, P(color=col('#8a97ad', a), stroke=3))
+    c.drawRoundRect(skia.Rect(-56, 120, -40, 300), 8, 8, P(color=col('#8a97ad', a)))
+    c.restore()
+    c.drawRoundRect(body, 36, 36, P(color=col('#8a97ad', a), stroke=5))
+    # pipes
+    pp = skia.Path(); pp.moveTo(*FRIDGE_LOOP[0])
+    for p_ in FRIDGE_LOOP[1:]: pp.lineTo(*p_)
+    c.drawPath(pp, P(color=col('#7a8699', a), stroke=14))
+    c.drawPath(pp, P(color=col('#c9d3e2', a), stroke=7))
+    hl = {'evap': [(120, -340, 200, -110)], 'cond': [(300, -340, 370, 270)], 'comp': [(255, 330, 345, 420)], 'valve': [(150, -388, 180, -372)]}
+    if hi in hl:
+        for (x0, y0, x1, y1) in hl[hi]:
+            pul = 0.5 + 0.5 * math.sin(t * 5)
+            c.drawRoundRect(skia.Rect(x0 - 18, y0 - 18, x1 + 18, y1 + 18), 24, 24, P(color=col('#ffd23f', int(a * (0.5 + 0.4 * pul))), stroke=8))
+    # compressor
+    c.drawRoundRect(skia.Rect(255, 330, 345, 420), 30, 30, lin(c, (0, 330, 0, 420), [col('#4a5468', a), col('#262c3a', a)]))
+    c.drawCircle(300, 360, 10, P(color=col('#8a97ad', a)))
+    # valve (narrow tube)
+    c.drawRoundRect(skia.Rect(150, -388, 180, -372), 6, 6, P(color=col('#ffd23f', a)))
+    if flow > 0:
+        n = 26
+        for i in range(n):
+            u = (t * 0.12 + i / n) % 1
+            px, py, si = poly_at(FRIDGE_LOOP, u)
+            # colour: cold blue on the evaporator, warming slightly, red after the compressor, cooling on the condenser
+            if si < _FB[0]: h = '#2f9bff'
+            elif si < _FB[1]: h = '#7fc0ff'
+            elif si < _FB[2]: h = '#ff3c3c'
+            elif si < _FB[3]: h = mix_hx('#ff3c3c', '#ffb07a', clamp((si - _FB[2]) / (_FB[3] - _FB[2])))
+            elif si < _FB[4]: h = '#ffc9a0'
+            else: h = '#2f9bff'
+            c.drawCircle(px, py, 11, P(color=col(h, int(a * flow))))
+    if heat_in > 0:
+        for i in range(7):
+            u = (t * 0.5 + i / 7) % 1
+            sx, sy = [(-140, 30), (-30, 70), (-100, 300), (60, 330), (-140, -260), (-40, -300), (0, 200)][i]
+            heat_dot(c, lerp(sx, 160, u), lerp(sy, -230, u), 12, alpha=int(a * heat_in * math.sin(u * math.pi)))
+    if heat_out > 0:
+        for i in range(8):
+            u = (t * 0.45 + i / 8) % 1
+            sy = -300 + i * 70
+            heat_dot(c, 370 + u * 220, sy - u * 60, 13, alpha=int(a * heat_out * math.sin(u * math.pi)))
+    c.restore()

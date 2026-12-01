@@ -68,10 +68,10 @@ Add new ideas at the bottom. Pick only questions with a clear, well-established 
 - [x] How do noise-cancelling headphones work? → ep_063_how_do_noise_cancelling_headphones_work
 - [x] Why is the sea blue? → ep_064_why_is_the_sea_blue
 - [x] How do solar panels make electricity? → ep_065_how_do_solar_panels_make_electricity
-- [ ] Why do our fingers wrinkle in water?
-- [ ] How do cats land on their feet?
-- [ ] Why does a rubbed balloon stick to the wall?
-- [ ] How does a fridge keep food cold?
+- [x] Why do our fingers wrinkle in water? → ep_066_why_do_our_fingers_wrinkle_in_water
+- [x] How do cats land on their feet? → ep_067_how_do_cats_land_on_their_feet
+- [x] Why does a rubbed balloon stick to the wall? → ep_068_why_does_a_rubbed_balloon_stick_to_the_wall
+- [x] How does a fridge keep food cold? → ep_069_how_does_a_fridge_keep_food_cold
 - [ ] What causes the tides?
 - [ ] How do octopuses change color?
 - [ ] Why do we get hiccups?
@@ -80,3 +80,11 @@ Add new ideas at the bottom. Pick only questions with a clear, well-established 
 - [ ] Why does soda fizz?
 - [ ] How do mirrors work?
 - [ ] Why do we yawn?
+- [ ] How do batteries store energy?
+- [ ] Why do we sneeze?
+- [ ] How do tall trees pull water up?
+- [ ] Why does bread go stale?
+- [ ] How does GPS know where you are?
+- [ ] How do lightning rods work?
+- [ ] How do owls fly silently?
+- [ ] Why do you float so easily in the Dead Sea?
