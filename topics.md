@@ -72,10 +72,10 @@ Add new ideas at the bottom. Pick only questions with a clear, well-established 
 - [x] How do cats land on their feet? → ep_067_how_do_cats_land_on_their_feet
 - [x] Why does a rubbed balloon stick to the wall? → ep_068_why_does_a_rubbed_balloon_stick_to_the_wall
 - [x] How does a fridge keep food cold? → ep_069_how_does_a_fridge_keep_food_cold
-- [ ] What causes the tides?
-- [ ] How do octopuses change color?
-- [ ] Why do we get hiccups?
-- [ ] What makes the northern lights glow?
+- [x] What causes the tides? → ep_070_what_causes_the_tides
+- [x] How do octopuses change color? → ep_071_how_do_octopuses_change_color
+- [x] Why do we get hiccups? → ep_072_why_do_we_get_hiccups
+- [x] What makes the northern lights glow? → ep_073_what_makes_the_northern_lights_glow
 - [ ] Why do cats purr?
 - [ ] Why does soda fizz?
 - [ ] How do mirrors work?
@@ -88,3 +88,7 @@ Add new ideas at the bottom. Pick only questions with a clear, well-established 
 - [ ] How do lightning rods work?
 - [ ] How do owls fly silently?
 - [ ] Why do you float so easily in the Dead Sea?
+- [ ] How do fireworks get their colors?
+- [ ] How do dolphins sleep?
+- [ ] Why is glass see-through?
+- [ ] How do camels survive without water?
