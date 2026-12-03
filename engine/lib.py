@@ -3386,11 +3386,12 @@ def xray_body(c, x, y, s, t, alpha=255, bones=1.0, hi=(), hi_col='#ffd23f', arm_
     c.restore()
 
 def plain_face(c, x, y, s, t, alpha=255, brows=1.0, raise_=0.0, frown=0.0, skin='#f2c9a6', hair='#4a3326', iris='#6b8f5a',
-               sweat=0.0, look=(0, 0)):
-    """Plain, neutral adult face (front view, infographic). brows 0..1 fades the eyebrows (0 = no eyebrows);
+               sweat=0.0, look=(0, 0), yawn=0.0):
+    """Plain, neutral adult face (front view, infographic). yawn 0..1 = jaw drops, mouth opens wide, eyes squeeze shut. brows 0..1 fades the eyebrows (0 = no eyebrows);
     raise_ 0..1 lifts them (surprise), frown 0..1 pulls them down/in. No smile, no blush."""
     a = int(alpha); c.save(); c.translate(x, y); c.scale(s, s)
-    head = skia.Path(); head.addOval(skia.Rect(-230, -300, 230, 320))
+    yw = clamp(yawn); raise_ = raise_ + 0.45 * yw
+    head = skia.Path(); head.addOval(skia.Rect(-230, -300, 230, 320 + 70 * yw))
     for sx in (-1, 1):
         c.drawOval(skia.Rect(sx * 232 - 30, -40, sx * 232 + 30, 70), P(color=col(mix_hx(skin, '#c98a6a', 0.3), a)))
     c.drawPath(head, rad(-60, -80, 420, [col(mix_hx(skin, '#ffffff', 0.25), a), col(skin, a), col(mix_hx(skin, '#c98a6a', 0.35), a)], [0, 0.6, 1]))
@@ -3401,7 +3402,7 @@ def plain_face(c, x, y, s, t, alpha=255, brows=1.0, raise_=0.0, frown=0.0, skin=
     c.restore()
     # eyes
     for sx in (-1, 1):
-        human_eye(c, sx * 95, 10, 0.5, t + (0.4 if sx > 0 else 0), alpha=a, iris=iris)
+        human_eye(c, sx * 95, 10, 0.5, t + (0.4 if sx > 0 else 0), alpha=a, iris=iris, squint=1.95 * yw)
     # eyebrows
     if brows > 0:
         ba = int(a * clamp(brows))
@@ -3421,7 +3422,17 @@ def plain_face(c, x, y, s, t, alpha=255, brows=1.0, raise_=0.0, frown=0.0, skin=
     # nose and neutral mouth
     np_ = skia.Path(); np_.moveTo(-8, 30); np_.cubicTo(-20, 110, -40, 140, -10, 150); np_.lineTo(18, 150)
     c.drawPath(np_, P(color=col(mix_hx(skin, '#8a5a3a', 0.45), a), stroke=7))
-    c.drawLine(-62, 215, 62, 215, P(color=col('#a65a5a', a), stroke=10))
+    if yw < 0.05:
+        c.drawLine(-62, 215, 62, 215, P(color=col('#a65a5a', a), stroke=10))
+    else:
+        mw, mh, my_ = 62 + 28 * yw, 8 + 104 * yw, 215 + 36 * yw
+        mp = skia.Path(); mp.addOval(skia.Rect(-mw, my_ - mh, mw, my_ + mh))
+        c.drawPath(mp, P(color=col('#5a1f2a', a)))
+        c.save(); c.clipPath(mp, doAntiAlias=True)
+        c.drawOval(skia.Rect(-mw * 0.8, my_ + mh * 0.3, mw * 0.8, my_ + mh * 1.4), P(color=col('#e07a8a', a)))
+        c.drawRect(skia.Rect(-mw, my_ - mh, mw, my_ - mh + 14 * yw), P(color=col('#ffffff', a)))
+        c.restore()
+        c.drawPath(mp, P(color=col('#a65a5a', a), stroke=10))
     if sweat > 0:
         for i, (dx, ph) in enumerate(((-120, 0.0), (40, 0.35), (150, 0.7))):
             u = (sweat * 1.5 + ph) % 1.0
@@ -5451,4 +5462,361 @@ def space_station(c, x, y, s, rot=0.0, alpha=255):
             c.drawLine(sx, r_.top(), sx, r_.bottom(), P(color=col('#9fb0c6', int(a * 0.6)), stroke=2))
     for (mx, my, mw, mh) in [(0, 0, 70, 120), (0, 90, 50, 70), (0, -90, 50, 70)]:
         c.drawRoundRect(skia.Rect(mx - mw / 2, my - mh / 2, mx + mw / 2, my + mh / 2), 18, 18, lin(c, (mx - mw / 2, 0, mx + mw / 2, 0), [col('#ffffff', a), col('#b9c4d4', a)], vertical=False))
+    c.restore()
+
+# ---------------- ep_074+: cats purring ----------------
+def loaf_cat(c, x, y, s, t, purr=0.0, eyes=0.5, alpha=255, flip=False, kitten=False, throat=0.0, head_turn=0.0):
+    """Plain ginger tabby lying in the 'loaf' pose, side view facing right, (x, y) = ground under the body centre,
+    ~520*s wide. eyes 0..1 = how open the (natural, green) eye is (0.3 = content, half closed). purr 0..1 = small
+    body vibration + soft breathing. throat 0..1 highlights the voice box (coral glow). kitten=True: bigger head,
+    shorter body. No smile, no blush."""
+    a = int(alpha); c.save(); c.translate(x, y); c.scale(-s if flip else s, s)
+    br = 0.5 + 0.5 * math.sin(t * 2.4)
+    jit = purr * 1.6 * math.sin(t * 157.0)
+    c.translate(0, jit)
+    c.drawOval(skia.Rect(-260, -22, 260, 22), P(color=col('#1b2a4a', int(a * 0.2)), blur=12))
+    bw = 210 if kitten else 250; bh = (150 if kitten else 170) * (1 + 0.025 * br * (0.4 + purr))
+    # body
+    bp = skia.Path(); bp.moveTo(-bw, 0)
+    bp.cubicTo(-bw - 10, -bh * 0.9, -bw * 0.4, -bh * 1.08, bw * 0.25, -bh * 1.02)
+    bp.cubicTo(bw * 0.75, -bh * 0.98, bw * 0.95, -bh * 0.55, bw * 0.92, 0); bp.close()
+    c.drawPath(bp, rad(-bw * 0.3, -bh * 0.9, bw * 1.6, [col(mix_hx(CAT_FUR, '#ffffff', 0.18), a), col(CAT_FUR, a), col(mix_hx(CAT_FUR, '#9a5a26', 0.45), a)], [0, 0.55, 1]))
+    c.save(); c.clipPath(bp, doAntiAlias=True)
+    for i in range(5):
+        sx = -bw * 0.75 + i * bw * 0.32
+        sp = skia.Path(); sp.moveTo(sx, -bh * 1.1); sp.quadTo(sx + 18, -bh * 0.7, sx + 6, -bh * 0.42)
+        c.drawPath(sp, P(color=col(CAT_STRIPE, int(a * 0.7)), stroke=16))
+    c.drawOval(skia.Rect(-bw * 0.2, -bh * 0.5, bw * 1.1, bh * 0.4), P(color=col(CAT_BELLY, int(a * 0.85)), blur=18))
+    c.restore()
+    # tail wrapped along the ground towards the front paws
+    tw = 30 if not kitten else 24
+    tp = skia.Path(); tp.moveTo(-bw + 20, -36)
+    tp.cubicTo(-bw - 40, -20, -bw - 10, -tw * 0.5, -bw * 0.55, -tw * 0.55)
+    tp.cubicTo(-bw * 0.1, -tw * 0.6, bw * 0.25, -tw * 0.5, bw * 0.42, -tw * 0.9 - 6 * math.sin(t * 1.3))
+    c.drawPath(tp, P(color=col(mix_hx(CAT_FUR, '#9a5a26', 0.2), a), stroke=tw))
+    m_ = skia.PathMeasure(tp, False); L_ = m_.getLength()
+    for k in range(5):
+        pos, tan = m_.getPosTan(L_ * (0.3 + 0.15 * k))
+        if pos is None: continue
+        nx_, ny_ = -tan.y(), tan.x()
+        c.drawLine(pos.x() - nx_ * tw * 0.45, pos.y() - ny_ * tw * 0.45, pos.x() + nx_ * tw * 0.45, pos.y() + ny_ * tw * 0.45, P(color=col(CAT_STRIPE, int(a * 0.8)), stroke=8))
+    # front paws tucked
+    for dx in (bw * 0.55, bw * 0.75):
+        c.drawRoundRect(skia.Rect(dx - 46, -30, dx + 42, 4), 16, 16, P(color=col(CAT_BELLY, a)))
+        c.drawRoundRect(skia.Rect(dx - 46, -30, dx + 42, 4), 16, 16, P(color=col(mix_hx(CAT_BELLY, '#b8692e', 0.5), a), stroke=3))
+    # head
+    hs = 1.15 if kitten else 1.0
+    hx, hy = bw * 0.78, -bh * 1.0 - 10
+    c.save(); c.translate(hx, hy); c.scale(hs, hs); c.rotate(-4 * head_turn + 2 * math.sin(t * 0.8))
+    for ex, lean in ((-38, -8), (30, 6)):
+        ep = skia.Path(); ep.moveTo(ex - 32, -48); ep.lineTo(ex + lean, -128); ep.lineTo(ex + 34, -44); ep.close()
+        c.drawPath(ep, P(color=col(CAT_FUR, a)))
+        ip = skia.Path(); ip.moveTo(ex - 18, -54); ip.lineTo(ex + lean * 0.8, -108); ip.lineTo(ex + 20, -52); ip.close()
+        c.drawPath(ip, P(color=col('#f2b8a0', a)))
+    hp = skia.Path(); hp.addOval(skia.Rect(-92, -82, 98, 84))
+    c.drawPath(hp, rad(-30, -40, 150, [col(mix_hx(CAT_FUR, '#ffffff', 0.2), a), col(CAT_FUR, a), col(mix_hx(CAT_FUR, '#9a5a26', 0.35), a)], [0, 0.6, 1]))
+    c.save(); c.clipPath(hp, doAntiAlias=True)
+    for k in range(3):
+        c.drawLine(-30 + k * 22, -90, -24 + k * 22, -50, P(color=col(CAT_STRIPE, int(a * 0.7)), stroke=10))
+    c.drawOval(skia.Rect(20, -6, 120, 90), P(color=col(CAT_BELLY, a)))   # muzzle
+    c.restore()
+    # eye (natural almond, green, vertical slit)
+    o = clamp(eyes) * (0.12 if (t % 4.1) < 0.12 else 1.0)
+    eyp = skia.Path(); eyp.moveTo(18, -14); eyp.quadTo(42, -14 - 26 * o, 66, -14); eyp.quadTo(42, -14 + 18 * o, 18, -14); eyp.close()
+    c.drawPath(eyp, P(color=col('#b7d36a', a)))
+    c.save(); c.clipPath(eyp, doAntiAlias=True)
+    c.drawOval(skia.Rect(38, -40, 47, 12), P(color=col('#1b2a4a', a)))
+    c.restore()
+    c.drawPath(eyp, P(color=col('#5a3418', a), stroke=4))
+    c.drawPath(_lid(18, 66, -14, o), P(color=col('#5a3418', a), stroke=5))
+    # nose, mouth line, whiskers
+    c.drawCircle(92, 22, 8, P(color=col('#d9787a', a)))
+    mp = skia.Path(); mp.moveTo(92, 30); mp.quadTo(88, 46, 76, 48)
+    c.drawPath(mp, P(color=col('#8a4a2a', a), stroke=3))
+    for k in (-1, 0, 1):
+        c.drawLine(78, 36 + k * 8, 150, 30 + k * 18, P(color=col('#ffffff', int(a * 0.85)), stroke=2))
+    c.restore()
+    if throat > 0:
+        tx, ty = hx + 30, hy + 80
+        c.drawCircle(tx, ty, 70, rad(tx, ty, 70, [col('#ff5c85', int(a * 0.55 * throat)), col('#ff5c85', 0)]))
+        c.drawCircle(tx, ty, 22, P(color=col('#ff5c85', int(a * throat))))
+        c.drawCircle(tx, ty, 22, P(color=col('#ffffff', int(a * throat)), stroke=4))
+    c.restore()
+
+def _lid(x0, x1, y, o):
+    p = skia.Path(); p.moveTo(x0 - 2, y); p.quadTo((x0 + x1) / 2, y - 28 * o - 2, x1 + 2, y); return p
+
+def purr_rings(c, x, y, t, k=1.0, colr='#ff5c85', n=3, alpha=255):
+    """Soft vibration arcs radiating from (x, y) (purring rumble)."""
+    if k <= 0: return
+    for i in range(n):
+        u = (t * 1.6 + i / n) % 1.0
+        r = 40 + 150 * u
+        al = int(alpha * k * (1 - u) * 0.9)
+        p = skia.Path(); p.addArc(skia.Rect(x - r, y - r, x + r, y + r), -50, 100)
+        c.drawPath(p, P(color=col(colr, al), stroke=8))
+        p2 = skia.Path(); p2.addArc(skia.Rect(x - r, y - r, x + r, y + r), 130, 100)
+        c.drawPath(p2, P(color=col(colr, al), stroke=8))
+
+def larynx_top(c, x, y, s, t, gap=0.5, pads=0.0, air=0.0, air_dir=1, alpha=255, muscles=0.0):
+    """View down into the voice box: a ring of cartilage, two pink vocal folds meeting in a V at the front (top).
+    gap 0..1 opens the folds; pads 0..1 shows (and highlights) the soft pads embedded in the folds; air 0..1 draws
+    air dots streaming through the gap (air_dir 1 = out towards the viewer, -1 = in); muscles 0..1 glows the
+    small muscles at the sides."""
+    a = int(alpha); c.save(); c.translate(x, y); c.scale(s, s)
+    c.drawCircle(0, 0, 300, P(color=col('#0b1a3a', int(a * 0.25)), blur=14))
+    c.drawCircle(0, 0, 290, rad(-60, -60, 360, [col('#fbe3d6', a), col('#f0bfa8', a), col('#d9917a', a)], [0, 0.7, 1]))
+    c.drawCircle(0, 0, 290, P(color=col('#b96a58', a), stroke=6))
+    # dark airway
+    g = clamp(gap)
+    hole = skia.Path(); hole.moveTo(0, -210)
+    hole.cubicTo(70 * g + 8, -100, 110 * g + 10, 120, 0, 215); hole.cubicTo(-110 * g - 10, 120, -70 * g - 8, -100, 0, -210); hole.close()
+    c.drawPath(hole, rad(0, 40, 200, [col('#3a1220', a), col('#1a0710', a)]))
+    if air > 0:
+        for i in range(10):
+            u = (t * 1.5 + i / 10) % 1.0
+            sc = (u if air_dir > 0 else 1 - u)
+            yy = lerp(-160, 160, (i * 0.37) % 1.0) * (0.3 + 0.7 * sc)
+            xx = 26 * g * math.sin(i * 2.3) * (0.3 + 0.7 * sc)
+            rr = lerp(4, 16, sc)
+            c.drawCircle(xx, yy, rr, P(color=col('#bfe6ff', int(a * air * math.sin(u * math.pi)))))
+    for sx in (-1, 1):
+        fp = skia.Path(); off = sx * (12 + 95 * g)
+        fp.moveTo(0, -214)
+        fp.cubicTo(sx * 30 + off * 0.4, -110, sx * 40 + off, 110, sx * 6, 218)
+        fp.cubicTo(sx * 120, 170, sx * 170, -60, 0, -214); fp.close()
+        c.drawPath(fp, lin(c, (sx * 10, 0, sx * 170, 0), [col('#ffd6dc', a), col('#f28da0', a)], vertical=False))
+        c.drawPath(fp, P(color=col('#c95a72', a), stroke=5))
+        if pads > 0:
+            px, py = sx * (40 + off * 0.55), 20
+            pp = skia.Path(); pp.addOval(skia.Rect(px - 30, py - 90, px + 30, py + 90))
+            c.drawPath(pp, rad(px, py, 90, [col('#fff3b0', int(a * pads)), col('#ffd23f', int(a * pads))]))
+            c.drawPath(pp, P(color=col('#e0a000', int(a * pads)), stroke=4))
+        if muscles > 0:
+            mx = sx * 215
+            c.drawOval(skia.Rect(mx - 40, -60, mx + 40, 60), P(color=col('#ff5c85', int(a * 0.85 * muscles))))
+            c.drawOval(skia.Rect(mx - 40, -60, mx + 40, 60), P(color=col('#ffffff', int(a * muscles)), stroke=4))
+    c.restore()
+
+def food_bowl(c, x, y, s, fill=0.0, alpha=255, colr='#2f9bff'):
+    """Plain pet food bowl (side view), (x, y) = bottom centre, ~240*s wide. fill 0..1 = kibble heap."""
+    a = int(alpha); c.save(); c.translate(x, y); c.scale(s, s)
+    c.drawOval(skia.Rect(-140, -14, 140, 14), P(color=col('#1b2a4a', int(a * 0.2)), blur=8))
+    if fill > 0:
+        rnd = random.Random(7)
+        for i in range(int(26 * fill)):
+            kx, ky = rnd.uniform(-90, 90), -80 - rnd.uniform(0, 40) * fill + abs(rnd.uniform(-1, 1)) * 10
+            c.drawCircle(kx, ky, 14, P(color=col(rnd.choice(['#b8692e', '#9a5a26', '#d18a4a']), a)))
+    bp = skia.Path(); bp.moveTo(-120, -80); bp.lineTo(120, -80); bp.lineTo(92, 0); bp.lineTo(-92, 0); bp.close()
+    c.drawPath(bp, lin(c, (0, -80, 0, 0), [col(mix_hx(colr, '#ffffff', 0.25), a), col(mix_hx(colr, '#1b2a4a', 0.25), a)]))
+    c.drawOval(skia.Rect(-120, -94, 120, -66), P(color=col(mix_hx(colr, '#ffffff', 0.45), a)))
+    c.drawOval(skia.Rect(-104, -88, 104, -72), P(color=col(mix_hx(colr, '#1b2a4a', 0.4), a)))
+    c.restore()
+
+# ---------------- ep_075+: soda fizz ----------------
+SODA = '#d9f59a'
+def _bottle_path(s=1.0):
+    p = skia.Path()
+    p.moveTo(-34, -620); p.lineTo(34, -620); p.lineTo(36, -540)
+    p.cubicTo(40, -470, 110, -440, 112, -360); p.lineTo(112, -30)
+    p.cubicTo(112, -8, 96, 0, 76, 0); p.lineTo(-76, 0); p.cubicTo(-96, 0, -112, -8, -112, -30)
+    p.lineTo(-112, -360); p.cubicTo(-110, -440, -40, -470, -36, -540); p.close()
+    return p
+
+def soda_bottle(c, x, y, s, t, cap=1.0, fizz=0.0, level=-470, colr=SODA, alpha=255, seed=3, bulge=0.0, spray=0.0, gas=0.0):
+    """Plain clear soda bottle (no brand), (x, y) = bottom centre, ~224*s wide, ~640*s tall (incl. cap).
+    cap 1 = screwed on, <1 = lifting off and flying up/away. fizz 0..1 = bubble streams rising from spots on the wall.
+    level = liquid surface y (local). bulge 0..1 = tight, pressurised look (pale pressure glow in the headspace).
+    spray 0..1 = foam burst at the opening. gas 0..1 = CO2 dots packed in the liquid."""
+    a = int(alpha); rnd = random.Random(seed)
+    c.save(); c.translate(x, y); c.scale(s, s)
+    bp = _bottle_path()
+    c.drawOval(skia.Rect(-130, -14, 130, 14), P(color=col('#1b2a4a', int(a * 0.2)), blur=10))
+    c.save(); c.clipPath(bp, doAntiAlias=True)
+    c.drawRect(skia.Rect(-120, level, 120, 0), lin(c, (0, level, 0, 0), [col(mix_hx(colr, '#ffffff', 0.35), int(a * 0.85)), col(colr, int(a * 0.92))]))
+    c.drawLine(-120, level, 120, level, P(color=col('#ffffff', a), stroke=4))
+    if bulge > 0:
+        c.drawRect(skia.Rect(-120, -620, 120, level), P(color=col('#ff5c85', int(a * 0.18 * bulge))))
+    if gas > 0:
+        for i in range(int(40 * gas)):
+            gx, gy = rnd.uniform(-90, 90), rnd.uniform(level + 30, -30)
+            gx += 4 * math.sin(t * 3 + i)
+            co2_molecule(c, gx, gy, 9, t, seed=i, alpha=int(a * 0.9))
+    if fizz > 0:
+        spots = [(-104, -60), (-104, -240), (104, -120), (104, -300), (-30, -6), (50, -6)]
+        for si, (sx, sy) in enumerate(spots):
+            for k in range(9):
+                u = (t * 0.9 + k / 9 + si * 0.13) % 1.0
+                yy = lerp(sy, level + 6, u)
+                if yy < level + 4: continue
+                xx = sx * (1 - 0.25 * u) + 5 * math.sin(u * 12 + si)
+                rr = lerp(2.5, 9, u)
+                al = int(a * clamp(fizz * 1.5 - (k / 9) * 0.5 * (1 - fizz)))
+                gas_bubble(c, xx, yy, rr, alpha=al)
+    c.restore()
+    # glass/plastic body
+    c.drawPath(bp, P(color=col('#ffffff', int(a * 0.18))))
+    c.drawPath(bp, P(color=col('#9fc7e8', a), stroke=6))
+    c.drawLine(-80, -390, -80, -60, P(color=col('#ffffff', int(a * 0.7)), stroke=12))
+    c.drawLine(-60, -520, -50, -470, P(color=col('#ffffff', int(a * 0.5)), stroke=8))
+    # plain label band
+    c.drawRect(skia.Rect(-112, -300, 112, -190), lin(c, (-112, 0, 112, 0), [col('#2f9bff', a), col('#5fb4ff', a), col('#1f7fe0', a)], vertical=False))
+    c.drawLine(-112, -300, 112, -300, P(color=col('#ffffff', int(a * 0.6)), stroke=3))
+    # neck ring
+    c.drawRoundRect(skia.Rect(-44, -584, 44, -570), 6, 6, P(color=col('#cfe3f5', a)))
+    # cap
+    k = clamp(cap)
+    if k > 0.001:
+        off = (1 - k)
+        c.save(); c.translate(150 * off, -634 - 240 * math.sin(off * math.pi * 0.5)); c.rotate(-70 * off)
+        c.drawRoundRect(skia.Rect(-46, -30, 46, 30), 10, 10, lin(c, (0, -30, 0, 30), [col('#ff7a9c', a), col('#e0456b', a)]))
+        for j in range(7):
+            xx = -38 + j * 12.6
+            c.drawLine(xx, -22, xx, 22, P(color=col('#ffffff', int(a * 0.35)), stroke=3))
+        c.restore()
+    if spray > 0:
+        for i in range(16):
+            ang = math.radians(-90 + rnd.uniform(-35, 35))
+            d = 40 + 260 * spray * rnd.uniform(0.4, 1.0)
+            fx, fy = math.cos(ang) * d, -630 + math.sin(ang) * d
+            gas_bubble(c, fx, fy, rnd.uniform(6, 16) * (1 - 0.4 * spray), alpha=int(a * (1 - spray * 0.7)))
+    c.restore()
+
+def soda_glass(c, x, y, s, t, fizz=1.0, colr=SODA, alpha=255, sites=((-60, -40), (30, -120), (70, -30)), level=-250, zoom_site=None, seed=1):
+    """Glass of soda, (x, y) = bottom centre (~220*s wide, 320*s tall). Bubble streams rise from fixed nucleation sites
+    on the glass (sites in local coords). fizz 0..1 sets how many bubbles; a flat drink = fizz 0."""
+    a = int(alpha); c.save(); c.translate(x, y); c.scale(s, s)
+    g = skia.Path(); g.moveTo(-110, -320); g.lineTo(110, -320); g.lineTo(90, 0); g.lineTo(-90, 0); g.close()
+    c.drawOval(skia.Rect(-120, -12, 120, 12), P(color=col('#1b2a4a', int(a * 0.2)), blur=8))
+    c.save(); c.clipPath(g, doAntiAlias=True)
+    c.drawRect(skia.Rect(-120, level, 120, 0), lin(c, (0, level, 0, 0), [col(mix_hx(colr, '#ffffff', 0.3), int(a * 0.85)), col(colr, int(a * 0.92))]))
+    c.drawLine(-120, level, 120, level, P(color=col('#ffffff', a), stroke=4))
+    if fizz > 0:
+        n = max(1, int(10 * fizz))
+        for si, (sx, sy) in enumerate(sites):
+            c.drawCircle(sx, sy, 5, P(color=col('#ffffff', int(a * 0.9))))
+            for k in range(n):
+                u = (t * 0.8 + k / n + si * 0.21) % 1.0
+                yy = lerp(sy, level + 6, u)
+                gas_bubble(c, sx + 4 * math.sin(u * 10 + si), yy, lerp(3, 10, u), alpha=a)
+        # foam line
+        for i in range(18):
+            fx = -105 + i * 12.4
+            c.drawCircle(fx, level + 2 * math.sin(t * 3 + i), 7 + 2 * math.sin(i * 1.7), P(color=col('#ffffff', int(a * 0.8 * fizz))))
+    c.restore()
+    c.drawPath(g, P(color=col('#ffffff', int(a * 0.22))))
+    c.drawPath(g, P(color=col('#9fc7e8', a), stroke=6))
+    c.drawLine(-78, -290, -64, -30, P(color=col('#ffffff', int(a * 0.6)), stroke=8))
+    c.restore()
+
+def tongue(c, x, y, s, t, sour=0.0, alpha=255, seed=4):
+    """Plain tongue seen from above (tip at the bottom), ~420*s wide. sour 0..1 lights up scattered sour-sensing
+    taste spots (yellow-green glow)."""
+    a = int(alpha); rnd = random.Random(seed); c.save(); c.translate(x, y); c.scale(s, s)
+    p = skia.Path(); p.moveTo(-180, -250); p.quadTo(0, -300, 180, -250)
+    p.cubicTo(235, -40, 210, 280, 0, 300); p.cubicTo(-210, 280, -235, -40, -180, -250); p.close()
+    c.drawPath(p, rad(-40, -60, 420, [col('#ffb3bd', a), col('#f2808f', a), col('#d95d6f', a)], [0, 0.6, 1]))
+    c.save(); c.clipPath(p, doAntiAlias=True)
+    c.drawLine(0, -260, 0, 180, P(color=col('#c9475b', int(a * 0.5)), stroke=10, blur=4))
+    pts = []
+    for i in range(70):
+        px, py = rnd.uniform(-200, 200), rnd.uniform(-250, 280)
+        pts.append((px, py))
+        c.drawCircle(px, py, 6, P(color=col('#ffd0d6', int(a * 0.8))))
+    if sour > 0:
+        for i, (px, py) in enumerate(pts[::4]):
+            ph = 0.5 + 0.5 * math.sin(t * 5 + i)
+            r = 20 + 8 * ph
+            c.drawCircle(px, py, r * 1.8, rad(px, py, r * 1.8, [col('#eaff6b', int(a * 0.6 * sour)), col('#c8ff3a', 0)]))
+            c.drawCircle(px, py, 10, P(color=col('#f4ff9a', int(a * sour))))
+    c.restore()
+    c.drawPath(p, P(color=col('#b9465a', a), stroke=5))
+    c.restore()
+
+# ---------------- ep_076+: mirrors ----------------
+def wall_mirror(c, x, y, w_, h_, t=0.0, alpha=255, inner=None, glint=0.0, frame='#c9d3e2'):
+    """Plain rounded-rectangle wall mirror, centre (x, y). inner(c) draws the reflected scene (clipped);
+    otherwise a soft sky reflection. glint 0..1 sweeps a highlight across."""
+    a = int(alpha)
+    r = skia.Rect(x - w_ / 2, y - h_ / 2, x + w_ / 2, y + h_ / 2)
+    c.drawRoundRect(r.makeOutset(26, 26), 46, 46, P(color=col('#0b1a3a', int(a * 0.25)), blur=14))
+    c.drawRoundRect(r.makeOutset(24, 24), 44, 44, lin(c, (0, r.top(), 0, r.bottom()), [col(mix_hx(frame, '#ffffff', 0.4), a), col(frame, a), col(mix_hx(frame, '#1b2a4a', 0.3), a)]))
+    c.save(); clip = skia.Path(); clip.addRoundRect(r, 26, 26); c.clipPath(clip, doAntiAlias=True)
+    c.drawRect(r, lin(c, (0, r.top(), 0, r.bottom()), [col('#dff0ff', a), col('#bcd9f2', a)]))
+    if inner: inner(c)
+    if glint > 0:
+        gx = lerp(r.left() - 300, r.right() + 300, clamp(glint))
+        gp = skia.Path(); gp.moveTo(gx, r.top()); gp.lineTo(gx + 90, r.top()); gp.lineTo(gx - 110, r.bottom()); gp.lineTo(gx - 200, r.bottom()); gp.close()
+        c.drawPath(gp, P(color=col('#ffffff', int(a * 0.55)), blur=6))
+    c.drawLine(r.left() + 40, r.top() + 60, r.left() + 120, r.top() + 20, P(color=col('#ffffff', int(a * 0.6)), stroke=10))
+    c.restore()
+    c.drawRoundRect(r, 26, 26, P(color=col('#8fa3bd', a), stroke=4))
+
+def mirror_section(c, x, y0, y1, glass=46, coat=1.0, alpha=255, back=True):
+    """Side cut-away of a mirror: clear glass slab (left face at x) with a thin metal coat on its back (right).
+    coat 0..1 fades the metal layer in; back draws the protective paint behind it."""
+    a = int(alpha)
+    c.drawRect(skia.Rect(x, y0, x + glass, y1), lin(c, (x, 0, x + glass, 0), [col('#e6f6ff', int(a * 0.9)), col('#c3e6fb', int(a * 0.9))], vertical=False))
+    c.drawLine(x, y0, x, y1, P(color=col('#9fd3ff', a), stroke=4))
+    if coat > 0:
+        ca = int(a * clamp(coat))
+        c.drawRect(skia.Rect(x + glass, y0, x + glass + 12, y1), lin(c, (0, y0, 0, y1), [col('#f4f6fa', ca), col('#aab4c3', ca), col('#eef1f6', ca), col('#9aa5b6', ca)], pos=[0, 0.35, 0.6, 1]))
+        if back:
+            c.drawRect(skia.Rect(x + glass + 12, y0, x + glass + 30, y1), P(color=col('#5b6476', ca)))
+
+def rough_surface(c, x0, x1, y, seed=3, amp=26, alpha=255, colr='#ffffff', depth=220):
+    """Magnified rough surface (e.g. paper fibres): jagged top edge at y, filled downwards."""
+    a = int(alpha); rnd = random.Random(seed)
+    p = skia.Path(); p.moveTo(x0, y + depth); p.lineTo(x0, y)
+    x = x0; pts = []
+    while x < x1:
+        x += rnd.uniform(26, 46); yy = y + rnd.uniform(-amp, amp)
+        pts.append((x, yy)); p.lineTo(x, yy)
+    p.lineTo(x1, y + depth); p.close()
+    c.drawPath(p, lin(c, (0, y - amp, 0, y + depth), [col(colr, a), col(mix_hx(colr, '#c9d3e2', 0.6), a)]))
+    c.drawPath(p, P(color=col('#9fb0c6', a), stroke=4))
+    return pts
+
+def plain_figure(c, x, y, s, t=0.0, back=False, raise_r=0.0, alpha=255, skin='#f2c9a6', hair='#4a3326', shirt='#2f9bff'):
+    """Plain adult figure, upper body, (x, y) = waist centre, ~360*s wide. back=True = seen from behind (no face).
+    raise_r 0..1 raises the arm on the SCREEN-RIGHT side. Infographic style, neutral face (no smile)."""
+    a = int(alpha); c.save(); c.translate(x, y); c.scale(s, s)
+    # arms
+    for sx in (-1, 1):
+        up = clamp(raise_r) if sx > 0 else 0.0
+        sh_x, sh_y = sx * 120, -330
+        ang = math.radians(lerp(100 - 10 * sx * 0 , -60, ease_in_out(up))) if sx > 0 else math.radians(100)
+        if sx < 0: ang = math.radians(80)
+        ex, ey = sh_x + sx * 30 + math.cos(ang) * 0, sh_y
+        L = 280
+        if sx > 0:
+            a0 = lerp(95, -70, ease_in_out(up))
+        else:
+            a0 = 85
+        hx, hy = sh_x + math.cos(math.radians(a0)) * L * (1 if sx > 0 else 1) * (1 if sx > 0 else -1) * (-1 if sx < 0 else 1), sh_y + math.sin(math.radians(a0)) * L
+        if sx < 0: hx = sh_x - math.cos(math.radians(a0)) * L
+        arm = skia.Path(); arm.moveTo(sh_x, sh_y); arm.lineTo(hx, hy)
+        c.drawPath(arm, P(color=col(mix_hx(shirt, '#1b2a4a', 0.15), a), stroke=70))
+        c.drawCircle(hx, hy, 40, P(color=col(skin, a)))
+    # torso
+    tp = skia.Path(); tp.moveTo(-150, 0); tp.lineTo(-160, -300); tp.cubicTo(-150, -370, 150, -370, 160, -300); tp.lineTo(150, 0); tp.close()
+    c.drawPath(tp, lin(c, (0, -370, 0, 0), [col(mix_hx(shirt, '#ffffff', 0.15), a), col(shirt, a)]))
+    c.drawRoundRect(skia.Rect(-40, -420, 40, -340), 20, 20, P(color=col(mix_hx(skin, '#c98a6a', 0.25), a)))
+    # head
+    hy0 = -520
+    c.drawOval(skia.Rect(-110, hy0 - 130, 110, hy0 + 130), P(color=col(skin, a)))
+    hp = skia.Path()
+    if back:
+        hp.addOval(skia.Rect(-116, hy0 - 138, 116, hy0 + 110))
+    else:
+        hp.moveTo(-116, hy0 + 10); hp.cubicTo(-120, hy0 - 160, 120, hy0 - 160, 116, hy0 + 10)
+        hp.cubicTo(100, hy0 - 60, -60, hy0 - 80, -116, hy0 + 10); hp.close()
+    c.drawPath(hp, lin(c, (0, hy0 - 140, 0, hy0 + 110), [col(mix_hx(hair, '#ffffff', 0.12), a), col(hair, a)]))
+    if not back:
+        for sx in (-1, 1):
+            c.drawOval(skia.Rect(sx * 42 - 14, hy0 + 4, sx * 42 + 14, hy0 + 24), P(color=col('#1b2a4a', a)))
+            c.drawLine(sx * 42 - 22, hy0 - 22, sx * 42 + 22, hy0 - 26, P(color=col(hair, a), stroke=8))
+        c.drawLine(-26, hy0 + 76, 26, hy0 + 76, P(color=col('#a65a5a', a), stroke=7))
+        np_ = skia.Path(); np_.moveTo(0, hy0 + 20); np_.lineTo(-10, hy0 + 52); np_.lineTo(8, hy0 + 54)
+        c.drawPath(np_, P(color=col(mix_hx(skin, '#8a5a3a', 0.45), a), stroke=5))
     c.restore()

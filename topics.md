@@ -76,10 +76,10 @@ Add new ideas at the bottom. Pick only questions with a clear, well-established 
 - [x] How do octopuses change color? → ep_071_how_do_octopuses_change_color
 - [x] Why do we get hiccups? → ep_072_why_do_we_get_hiccups
 - [x] What makes the northern lights glow? → ep_073_what_makes_the_northern_lights_glow
-- [ ] Why do cats purr?
-- [ ] Why does soda fizz?
-- [ ] How do mirrors work?
-- [ ] Why do we yawn?
+- [x] Why do cats purr? → ep_074_why_do_cats_purr
+- [x] Why does soda fizz? → ep_075_why_does_soda_fizz
+- [x] How do mirrors work? → ep_076_how_do_mirrors_work
+- [x] Why do we yawn? → ep_077_why_do_we_yawn
 - [ ] How do batteries store energy?
 - [ ] Why do we sneeze?
 - [ ] How do tall trees pull water up?
@@ -92,3 +92,7 @@ Add new ideas at the bottom. Pick only questions with a clear, well-established 
 - [ ] How do dolphins sleep?
 - [ ] Why is glass see-through?
 - [ ] How do camels survive without water?
+- [ ] Why do we get brain freeze?
+- [ ] How do touchscreens know where you tap?
+- [ ] Why does hot air rise?
+- [ ] How do bees see flowers?
