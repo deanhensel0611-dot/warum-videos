@@ -5820,3 +5820,369 @@ def plain_figure(c, x, y, s, t=0.0, back=False, raise_r=0.0, alpha=255, skin='#f
         np_ = skia.Path(); np_.moveTo(0, hy0 + 20); np_.lineTo(-10, hy0 + 52); np_.lineTo(8, hy0 + 54)
         c.drawPath(np_, P(color=col(mix_hx(skin, '#8a5a3a', 0.45), a), stroke=5))
     c.restore()
+
+# ---------- batteries (ep_078) ----------
+LI_ION = '#ffd23f'
+
+def _cell_homes(n, seed=7):
+    """Home positions of n lithium ions: (anode xy, cathode xy) in cell-local units."""
+    rnd = random.Random(seed); homes = []
+    for i in range(n):
+        row = i % 6; colm = i // 6
+        ay = -150 + row * 60
+        ax = -290 + colm * 90 + (row % 2) * 40 + rnd.uniform(-8, 8)
+        cy_ = -150 + ((i * 7) % 6) * 60
+        cx_ = 110 + ((i * 3) % 4) * 62 + rnd.uniform(-6, 6)
+        homes.append(((ax, ay + 30), (cx_, cy_ + 30)))
+    return homes
+
+def battery_cell(c, x, y, s, t=0.0, charge=1.0, alpha=255, n=12, glow_side=None, sep_hi=0.0, labels=False):
+    """Cut-away lithium-ion cell (side view), (x, y) = centre, ~760*s wide, ~440*s tall.
+    Left = graphite anode (stacked layers), middle = separator (porous membrane), right = metal-oxide cathode (lattice).
+    charge 0..1: lithium ions (yellow, +) sit between the graphite layers when 1 and in the oxide lattice when 0;
+    in between they travel (staggered) through the separator. sep_hi highlights the separator (pulsing).
+    glow_side = 'anode'|'cathode' tints that electrode. Returns {'neg': (x, y), 'pos': (x, y)} terminal tips in canvas units."""
+    a = int(alpha); c.save(); c.translate(x, y); c.scale(s, s)
+    c.drawRoundRect(skia.Rect(-388, -222, 388, 240), 46, 46, P(color=col('#0b1a3a', int(a * 0.25)), blur=12))
+    c.drawRoundRect(skia.Rect(-380, -230, 380, 230), 44, 44, lin(c, (0, -230, 0, 230), [col('#eef2f8', a), col('#c3ccd9', a)]))
+    inner = skia.Rect(-350, -200, 350, 200)
+    c.drawRoundRect(inner, 26, 26, lin(c, (0, -200, 0, 200), [col('#dff1ff', a), col('#b9e0ff', a)]))
+    c.save(); c.clipRRect(skia.RRect.MakeRectXY(inner, 26, 26), doAntiAlias=True)
+    # anode: graphite sheets
+    if glow_side == 'anode': c.drawRect(skia.Rect(-350, -200, -40, 200), P(color=col('#ffe680', int(a * 0.35))))
+    for i in range(7):
+        yy = -180 + i * 60
+        c.drawRoundRect(skia.Rect(-340, yy - 9, -50, yy + 9), 9, 9, lin(c, (0, yy - 9, 0, yy + 9), [col('#6d7688', a), col('#3a4152', a)]))
+        for k in range(12):
+            xx = -330 + k * 24
+            c.drawLine(xx, yy - 6, xx + 12, yy + 6, P(color=col('#8d96a8', int(a * 0.6)), stroke=2))
+    # cathode: oxide lattice
+    if glow_side == 'cathode': c.drawRect(skia.Rect(40, -200, 350, 200), P(color=col('#ffe680', int(a * 0.35))))
+    for r_ in range(7):
+        for k in range(5):
+            xx = 80 + k * 62 + (r_ % 2) * 31; yy = -180 + r_ * 60
+            if xx > 340: continue
+            c.drawRoundRect(skia.Rect(xx - 17, yy - 17, xx + 17, yy + 17), 8, 8, rad(xx - 6, yy - 6, 26, [col('#ffb3c6', a), col('#e0567a', a)]))
+            c.drawRoundRect(skia.Rect(xx - 17, yy - 17, xx + 17, yy + 17), 8, 8, P(color=col('#a8304f', int(a * 0.7)), stroke=2.5))
+    # separator
+    pulse = 0.5 + 0.5 * math.sin(t * 6)
+    c.drawRect(skia.Rect(-16, -200, 16, 200), P(color=col('#ffffff', int(a * 0.92))))
+    if sep_hi > 0:
+        c.drawRect(skia.Rect(-26, -200, 26, 200), P(color=col('#ff5c85', int(a * sep_hi * (0.35 + 0.35 * pulse))), blur=10))
+    for k in range(14):
+        c.drawCircle(0, -190 + k * 29, 5, P(color=col('#9fc4e8', a)))
+    c.drawLine(-16, -200, -16, 200, P(color=col('#7d8aa3', a), stroke=3))
+    c.drawLine(16, -200, 16, 200, P(color=col('#7d8aa3', a), stroke=3))
+    # ions
+    for i, (ah, ch) in enumerate(_cell_homes(n)):
+        k = clamp((charge - (i / n) * 0.55) / 0.45)
+        k = ease_in_out(k)
+        px = lerp(ch[0], ah[0], k); py = lerp(ch[1], ah[1], k) - math.sin(k * math.pi) * 40
+        if 0.02 < k < 0.98: py += math.sin(t * 7 + i) * 4
+        ion(c, px, py, 19, sign=1, alpha=a, colr=LI_ION)
+    c.restore()
+    c.drawRoundRect(inner, 26, 26, P(color=col('#7d8aa3', a), stroke=5))
+    # terminals
+    for sx, sign in ((-1, '−'), (1, '+')):
+        tx = sx * 220
+        c.drawRoundRect(skia.Rect(tx - 34, -290, tx + 34, -226), 10, 10, lin(c, (tx - 34, 0, tx + 34, 0), [col('#c9d3e2', a), col('#8a97ad', a)], vertical=False))
+        c.drawRoundRect(skia.Rect(tx - 34, -290, tx + 34, -226), 10, 10, P(color=col('#1b2a4a', a), stroke=4))
+        text_block(c, sign, tx, -258, size=46, fill='#1b2a4a', hi='#1b2a4a', stroke='#ffffff', alpha=a)
+    c.drawRoundRect(skia.Rect(-380, -230, 380, 230), 44, 44, P(color=col('#1b2a4a', a), stroke=7))
+    c.restore()
+    return {'neg': (x - 220 * s, y - 290 * s), 'pos': (x + 220 * s, y - 290 * s)}
+
+def phone_plain(c, x, y, s, level=1.0, alpha=255, t=0.0, charging=0.0, screen='#2f9bff'):
+    """Generic smartphone (front, no brand), (x, y) = centre, ~400*s x 800*s. level 0..1 = battery icon fill;
+    charging 0..1 shows a lightning symbol."""
+    a = int(alpha); c.save(); c.translate(x, y); c.scale(s, s)
+    c.drawRoundRect(skia.Rect(-196, -386, 204, 414), 64, 64, P(color=col('#0b1a3a', int(a * 0.3)), blur=14))
+    c.drawRoundRect(skia.Rect(-200, -400, 200, 400), 64, 64, lin(c, (0, -400, 0, 400), [col('#2b3a5c', a), col('#1b2a4a', a)]))
+    scr = skia.Rect(-178, -378, 178, 378)
+    c.drawRoundRect(scr, 46, 46, lin(c, (0, -378, 0, 378), [col(mix_hx(screen, '#ffffff', 0.45), a), col(screen, a)]))
+    c.drawRoundRect(skia.Rect(-50, -362, 50, -336), 13, 13, P(color=col('#1b2a4a', a)))
+    # battery icon
+    lv = clamp(level); fillc = '#3fd07a' if lv > 0.25 else '#ff5c85'
+    c.drawRoundRect(skia.Rect(-110, -150, 90, -10), 26, 26, P(color=col('#ffffff', a)))
+    c.drawRoundRect(skia.Rect(90, -110, 116, -50), 10, 10, P(color=col('#ffffff', a)))
+    c.drawRoundRect(skia.Rect(-96, -136, 76, -24), 16, 16, P(color=col('#dfe6f0', a)))
+    if lv > 0.01:
+        c.drawRoundRect(skia.Rect(-96, -136, -96 + 172 * lv, -24), 16, 16, P(color=col(fillc, a)))
+    if charging > 0:
+        bp = skia.Path(); bp.moveTo(-6, -146); bp.lineTo(-40, -76); bp.lineTo(-6, -76); bp.lineTo(-22, -14); bp.lineTo(30, -96); bp.lineTo(-4, -96); bp.lineTo(16, -146); bp.close()
+        c.drawPath(bp, P(color=col('#ffd23f', int(a * charging))))
+        c.drawPath(bp, P(color=col('#1b2a4a', int(a * charging)), stroke=5))
+    text_block(c, f'{int(round(lv * 100))}%', -10, 70, size=72, fill='#ffffff', hi='#ffffff', stroke='#1b2a4a', alpha=a)
+    c.drawRoundRect(skia.Rect(-70, 352, 70, 362), 5, 5, P(color=col('#ffffff', int(a * 0.7))))
+    c.restore()
+
+# ---------- sneezing (ep_079) ----------
+def head_profile(c, x, y, s, t=0.0, lean=0.0, eyes=1.0, mouth=0.0, inside=0.0, nerve=0.0, center=0.0, tickle=0.0,
+                 alpha=255, skin='#f2c9a6', hair='#4a3326'):
+    """Plain adult head in profile facing RIGHT, (x, y) = neck base. ~560*s wide, 720*s tall.
+    lean in degrees (negative = head tips back, positive = forward). eyes 0..1 (0 = shut). mouth 0..1 opens it.
+    inside 0..1 fades in a cut-away: nasal cavity, brain and brainstem. nerve 0..1 lights the nerve path nose -> brainstem
+    (pulse travels while 0<nerve<1, stays lit at 1). center 0..1 makes the brainstem 'sneeze centre' glow.
+    tickle 0..1 glows the inner nose lining. Returns the nostril point in canvas units."""
+    a = int(alpha); c.save(); c.translate(x, y); c.scale(s, s)
+    sh = skia.Path(); sh.moveTo(-330, 420); sh.cubicTo(-330, 150, -240, 60, -110, 20); sh.lineTo(90, 20); sh.cubicTo(230, 60, 330, 150, 340, 420); sh.close()
+    c.drawPath(sh, lin(c, (0, 20, 0, 420), [col('#4aa8ff', a), col('#2f7bd0', a)]))
+    c.rotate(lean)
+    # neck
+    nk = skia.Path(); nk.moveTo(-150, -220); nk.cubicTo(-120, -120, -110, -40, -120, 40); nk.lineTo(80, 40); nk.cubicTo(70, -20, 80, -80, 110, -140); nk.lineTo(60, -220); nk.close()
+    c.drawPath(nk, lin(c, (0, -220, 0, 40), [col(mix_hx(skin, '#c98a6a', 0.35), a), col(mix_hx(skin, '#c98a6a', 0.2), a)]))
+    hp = skia.Path()
+    hp.moveTo(-150, -140)
+    hp.cubicTo(-290, -260, -300, -560, -120, -650)
+    hp.cubicTo(20, -720, 210, -660, 250, -500)
+    hp.cubicTo(262, -450, 255, -420, 262, -395)     # brow
+    hp.cubicTo(300, -340, 330, -300, 336, -275)     # nose bridge to tip
+    hp.cubicTo(340, -255, 320, -246, 290, -250)     # nose tip / underside
+    hp.cubicTo(282, -236, 290, -222, 292, -205)     # upper lip
+    hp.cubicTo(300, -190, 286, -178, 282, -165)
+    hp.cubicTo(286, -150, 280, -130, 262, -112)     # chin
+    hp.cubicTo(220, -70, 130, -80, 60, -110)
+    hp.cubicTo(0, -130, -80, -120, -150, -140); hp.close()
+    c.drawPath(hp, rad(60, -420, 520, [col(mix_hx(skin, '#ffffff', 0.25), a), col(skin, a), col(mix_hx(skin, '#c98a6a', 0.35), a)], [0, 0.6, 1]))
+    # hair
+    c.save(); c.clipPath(hp, doAntiAlias=True)
+    hr = skia.Path(); hr.moveTo(-320, -190); hr.cubicTo(-190, -230, -120, -330, -90, -450); hr.cubicTo(-60, -520, -20, -540, 40, -560); hr.cubicTo(140, -600, 220, -570, 260, -540)
+    hr.lineTo(260, -760); hr.lineTo(-320, -760); hr.close()
+    c.drawPath(hr, lin(c, (0, -720, 0, -300), [col(mix_hx(hair, '#000000', 0.2), a), col(hair, a)]))
+    c.restore()
+    # ear
+    c.drawOval(skia.Rect(-60, -420, 10, -300), P(color=col(mix_hx(skin, '#c98a6a', 0.3), a)))
+    c.drawOval(skia.Rect(-46, -400, -4, -320), P(color=col(mix_hx(skin, '#a86a4a', 0.35), a), stroke=6))
+    # cut-away
+    ins = clamp(inside)
+    if ins > 0:
+        ia = int(a * ins)
+        c.save(); c.clipPath(hp, doAntiAlias=True)
+        c.drawPath(hp, P(color=col('#ffffff', int(ia * 0.35))))
+        br = skia.Path(); br.addOval(skia.Rect(-230, -640, 200, -400))
+        c.drawPath(br, P(color=col('#ffc9d6', int(ia * 0.85))))
+        for k in range(5):
+            gp = skia.Path(); gp.moveTo(-200 + k * 80, -600 + (k % 2) * 30); gp.cubicTo(-170 + k * 80, -560, -220 + k * 80, -500, -180 + k * 80, -450)
+            c.drawPath(gp, P(color=col('#e88aa4', int(ia * 0.8)), stroke=6))
+        c.drawPath(br, P(color=col('#d46a8a', ia), stroke=5))
+        # brainstem
+        bs = skia.Path(); bs.moveTo(-90, -430); bs.cubicTo(-60, -380, -70, -300, -80, -200); bs.lineTo(-30, -200); bs.cubicTo(-20, -300, -10, -380, -20, -430); bs.close()
+        c.drawPath(bs, P(color=col('#f4a3bb', ia)))
+        cg = clamp(center)
+        if cg > 0:
+            pul = 0.7 + 0.3 * math.sin(t * 10)
+            c.drawCircle(-55, -360, 70, rad(-55, -360, 70, [col('#ffd23f', int(ia * cg * pul)), col('#ffd23f', 0)]))
+            c.drawCircle(-55, -360, 20, P(color=col('#ffb000', int(ia * cg))))
+        # nasal cavity
+        nc = skia.Path(); nc.moveTo(300, -265); nc.cubicTo(250, -330, 180, -345, 110, -330); nc.cubicTo(80, -300, 90, -260, 120, -250); nc.cubicTo(180, -240, 250, -245, 300, -265); nc.close()
+        c.drawPath(nc, P(color=col(mix_hx('#ff9fb4', '#ff5c85', clamp(tickle)), ia)))
+        if tickle > 0:
+            c.drawPath(nc, P(color=col('#ff5c85', int(ia * tickle * (0.5 + 0.5 * math.sin(t * 12)))), blur=10))
+        c.drawPath(nc, P(color=col('#c2456a', ia), stroke=4))
+        # nerve path
+        npth = skia.Path(); npth.moveTo(200, -320); npth.cubicTo(170, -420, 40, -440, -55, -360)
+        c.drawPath(npth, P(color=col('#ffe7a0', int(ia * 0.9)), stroke=10))
+        nv = clamp(nerve)
+        if nv > 0:
+            m = skia.PathMeasure(npth, False); L = m.getLength()
+            if nv >= 1:
+                c.drawPath(npth, P(color=col('#ffd23f', ia), stroke=12))
+            else:
+                for k in range(3):
+                    u = (nv * 1.0 + k * 0.33) % 1.0
+                    pos, _ = m.getPosTan(L * u)
+                    if pos is not None:
+                        c.drawCircle(pos.x(), pos.y(), 22, rad(pos.x(), pos.y(), 22, [col('#fff6c9', ia), col('#ffd23f', int(ia * 0.6)), col('#ffd23f', 0)]))
+        c.restore()
+    # eye (profile)
+    eo = clamp(eyes)
+    ex, ey = 205, -385
+    if eo > 0.08:
+        ep = skia.Path(); ep.moveTo(ex - 34, ey); ep.quadTo(ex, ey - 26 * eo, ex + 30, ey + 2); ep.quadTo(ex, ey + 18 * eo, ex - 34, ey); ep.close()
+        c.drawPath(ep, P(color=col('#ffffff', a)))
+        c.save(); c.clipPath(ep, doAntiAlias=True)
+        c.drawCircle(ex + 10, ey, 15, P(color=col('#5a7a4a', a))); c.drawCircle(ex + 13, ey, 8, P(color=col('#111111', a)))
+        c.restore()
+        c.drawPath(ep, P(color=col('#3a2a20', a), stroke=4))
+    else:
+        cp = skia.Path(); cp.moveTo(ex - 34, ey); cp.quadTo(ex, ey + 12, ex + 30, ey - 2)
+        c.drawPath(cp, P(color=col('#3a2a20', a), stroke=6))
+    c.drawLine(ex - 40, ey - 40, ex + 30, ey - 46, P(color=col(hair, a), stroke=12))
+    # nostril
+    c.drawOval(skia.Rect(296, -262, 318, -250), P(color=col(mix_hx(skin, '#6a3a2a', 0.5), a)))
+    # mouth
+    mo = clamp(mouth)
+    if mo < 0.05:
+        c.drawLine(262, -198, 292, -200, P(color=col('#a65a5a', a), stroke=7))
+    else:
+        mp = skia.Path(); mp.addOval(skia.Rect(248, -210 - 6 * mo, 294, -196 + 34 * mo))
+        c.drawPath(mp, P(color=col('#5a1f2a', a)))
+    c.restore()
+    ang = math.radians(lean)
+    nx, ny = 318 * s, -256 * s
+    return (x + nx * math.cos(ang) - ny * math.sin(ang), y + nx * math.sin(ang) + ny * math.cos(ang))
+
+def dust_speck(c, x, y, r, alpha=255, seed=0, colr='#8a7a5a'):
+    """Irregular dust / pollen speck."""
+    a = int(alpha); rnd = random.Random(seed); p = skia.Path(); n = 9
+    for i in range(n):
+        ang = i / n * math.pi * 2; rr = r * rnd.uniform(0.7, 1.15)
+        (p.moveTo if i == 0 else p.lineTo)(x + math.cos(ang) * rr, y + math.sin(ang) * rr)
+    p.close()
+    c.drawPath(p, rad(x - r * 0.3, y - r * 0.3, r * 1.5, [col(mix_hx(colr, '#ffffff', 0.4), a), col(colr, a)]))
+
+def air_blast(c, x, y, k, t, ang=0.0, length=520, alpha=230, colr='#bfe6ff'):
+    """Cone of fast air streaks from (x, y) in direction ang (degrees), k 0..1 = strength."""
+    if k <= 0: return
+    a = int(alpha * clamp(k)); c.save(); c.translate(x, y); c.rotate(ang)
+    for i in range(9):
+        sp = (i - 4) * 9
+        u = (t * 2.4 + i * 0.37) % 1.0
+        L = length * k
+        x0 = u * L * 0.6; x1 = x0 + L * 0.4
+        r0 = math.radians(sp)
+        c.drawLine(x0 * math.cos(r0), x0 * math.sin(r0), x1 * math.cos(r0), x1 * math.sin(r0),
+                   P(color=col(colr, int(a * math.sin(u * math.pi))), stroke=12))
+    c.restore()
+
+# ---------- tall trees / water transport (ep_080) ----------
+def redwood(c, x, y, h, t=0.0, alpha=255, seed=3, sway=1.0):
+    """Tall, slender conifer (coast-redwood-like silhouette), (x, y) = trunk base, h = height in px.
+    Red-brown trunk, layered dark-green crown starting ~35 % up."""
+    a = int(alpha); rnd = random.Random(seed); c.save(); c.translate(x, y)
+    c.rotate(math.sin(t * 0.9 + seed) * 0.6 * sway)
+    w0 = max(10, h * 0.045)
+    tr = skia.Path(); tr.moveTo(-w0, 0); tr.cubicTo(-w0 * 0.7, -h * 0.3, -w0 * 0.25, -h * 0.8, -2, -h); tr.lineTo(2, -h)
+    tr.cubicTo(w0 * 0.25, -h * 0.8, w0 * 0.7, -h * 0.3, w0, 0); tr.close()
+    c.drawPath(tr, lin(c, (-w0, 0, w0, 0), [col('#b0603a', a), col('#7a3a22', a)], vertical=False))
+    n = 16
+    for i in range(n):
+        f = i / (n - 1)
+        yy = -h * lerp(0.36, 0.97, f)
+        ww = h * lerp(0.16, 0.035, f) * rnd.uniform(0.85, 1.15)
+        hh = h * 0.07
+        for sx in (-1, 1):
+            p = skia.Path(); p.moveTo(0, yy - hh * 0.4)
+            p.cubicTo(sx * ww * 0.5, yy - hh * 0.3, sx * ww, yy + hh * 0.1, sx * ww * 1.05, yy + hh * 0.45)
+            p.cubicTo(sx * ww * 0.6, yy + hh * 0.3, sx * ww * 0.3, yy + hh * 0.35, 0, yy + hh * 0.2); p.close()
+            shade = '#2f6b3a' if sx < 0 else '#245a30'
+            c.drawPath(p, lin(c, (0, yy - hh * 0.4, 0, yy + hh * 0.45), [col('#4f9a52', a), col(shade, a)]))
+    c.restore()
+
+def height_ruler(c, x, y_base, px_per_m, marks, alpha=255, colr='#1b2a4a', side=1):
+    """Vertical height scale from y_base upward; marks = [metres, ...] (labelled 'N m')."""
+    a = int(alpha); top = y_base - px_per_m * max(marks)
+    c.drawLine(x, y_base, x, top, P(color=col(colr, int(a * 0.8)), stroke=6))
+    for m in marks:
+        yy = y_base - m * px_per_m
+        c.drawLine(x, yy, x + side * 30, yy, P(color=col(colr, a), stroke=6))
+        text_block(c, f'{m} m', x + side * 95, yy, size=36, fill=colr, hi=colr, stroke='#ffffff', maxw=220, alpha=a)
+
+def mini_h2o(c, x, y, r, rot=0.0, alpha=255):
+    """Small plain water molecule (no face): blue O with two white H."""
+    a = int(alpha)
+    for sx in (-1, 1):
+        ang = math.radians(rot + 90 + sx * 52)
+        hx, hy = x + math.cos(ang) * r * 0.95, y - math.sin(ang) * r * 0.95
+        c.drawCircle(hx, hy, r * 0.5, rad(hx - r * 0.15, hy - r * 0.15, r * 0.7, [col('#ffffff', a), col('#c9d3e3', a)]))
+    c.drawCircle(x, y, r, rad(x - r * 0.3, y - r * 0.35, r * 1.5, [col('#bfe6ff', a), col('#2f9bff', a), col('#1a5fc9', a)], [0, 0.5, 1]))
+
+def xylem_column(c, x, y0, y1, w, t, flow=1.0, alpha=255, links=1.0, stretch=0.0, speed=90.0):
+    """Vertical xylem pipe from y1 (bottom) to y0 (top), width w, filled with a chain of water molecules that moves
+    upward with 'flow' (0 = still). links 0..1 shows the bonds between neighbours (hydrogen-bond 'chain').
+    stretch 0..1 lengthens the spacing and makes the bonds taut (tension)."""
+    a = int(alpha)
+    wall = skia.Rect(x - w / 2, y0, x + w / 2, y1)
+    c.drawRoundRect(wall, w * 0.3, w * 0.3, lin(c, (x - w / 2, 0, x + w / 2, 0), [col('#d8f0ff', a), col('#ffffff', a), col('#d8f0ff', a)], vertical=False))
+    c.save(); c.clipRect(wall, doAntiAlias=True)
+    sp = w * (0.62 + 0.25 * stretch); r = w * 0.2
+    off = (t * speed * flow) % sp
+    pts = []
+    yy = y1 + sp - off
+    i = 0
+    while yy > y0 - sp:
+        xx = x + math.sin(yy * 0.03 + i) * w * 0.08
+        pts.append((xx, yy)); yy -= sp; i += 1
+    if links > 0:
+        for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+            c.drawLine(xa, ya, xb, yb, P(color=col(mix_hx('#9fd3ff', '#ff5c85', stretch), int(a * links)), stroke=max(3, w * (0.05 - 0.02 * stretch))))
+    for j, (xx, yy) in enumerate(pts):
+        mini_h2o(c, xx, yy, r, rot=(j * 47) % 360, alpha=a)
+    c.restore()
+    c.drawRoundRect(wall, w * 0.3, w * 0.3, P(color=col('#3f8f4a', a), stroke=max(4, w * 0.08)))
+
+def suction_pump(c, x, y_water, y_top, level, alpha=255):
+    """Hand-style suction pipe: a tall pipe from a water tank up to a pump head at y_top; water inside rises to 'level'
+    (absolute y). Plain infographic."""
+    a = int(alpha)
+    c.drawRoundRect(skia.Rect(x - 120, y_water, x + 120, y_water + 110), 20, 20, lin(c, (0, y_water, 0, y_water + 110), [col('#7fc8ff', a), col('#2f7bd0', a)]))
+    c.drawRoundRect(skia.Rect(x - 120, y_water - 20, x + 120, y_water + 110), 20, 20, P(color=col('#1b2a4a', a), stroke=5))
+    c.drawRect(skia.Rect(x - 20, max(level, y_top), x + 20, y_water + 60), P(color=col('#2f9bff', a)))
+    c.drawRoundRect(skia.Rect(x - 24, y_top, x + 24, y_water + 60), 12, 12, P(color=col('#1b2a4a', a), stroke=6))
+    c.drawRoundRect(skia.Rect(x - 60, y_top - 70, x + 60, y_top), 18, 18, lin(c, (0, y_top - 70, 0, y_top), [col('#c9d3e2', a), col('#7d8aa3', a)]))
+    c.drawRoundRect(skia.Rect(x - 60, y_top - 70, x + 60, y_top), 18, 18, P(color=col('#1b2a4a', a), stroke=5))
+    c.drawLine(x + 50, y_top - 50, x + 150, y_top - 110, P(color=col('#1b2a4a', a), stroke=14))
+
+# ---------- stale bread (ep_081) ----------
+STARCH = '#f3e3b5'
+
+def starch_granule(c, x, y, r, swell=0.0, alpha=255, t=0.0, seed=0):
+    """Starch granule: ridged oval with growth rings. swell 0..1 = soaks up water, grows ~1.6x, turns soft/translucent
+    with water dots inside (gelatinised)."""
+    a = int(alpha); rnd = random.Random(seed); sw = clamp(swell)
+    rr = r * (1 + 0.6 * sw)
+    wob = 0.04 * sw * math.sin(t * 3 + seed)
+    rect = skia.Rect(x - rr * (1.0 + wob), y - rr * 0.8, x + rr * (1.0 + wob), y + rr * 0.8)
+    c.drawOval(rect.makeOffset(0, rr * 0.08), P(color=col('#1b2a4a', int(a * 0.15)), blur=rr * 0.12))
+    fill_top = mix_hx('#fff8e0', '#e8f6ff', sw); fill_bot = mix_hx('#e9cf8a', '#bfe0f5', sw)
+    c.drawOval(rect, rad(x - rr * 0.3, y - rr * 0.3, rr * 1.4, [col(fill_top, a), col(fill_bot, a)]))
+    for k in range(1, 4):
+        f = 1 - k * 0.22
+        c.drawOval(skia.Rect(x - rr * f, y - rr * 0.8 * f, x + rr * f, y + rr * 0.8 * f), P(color=col('#c9a75a', int(a * (0.55 - 0.4 * sw))), stroke=max(2, r * 0.05)))
+    if sw > 0.05:
+        for i in range(int(4 + 8 * sw)):
+            ang = rnd.uniform(0, math.pi * 2); d = rnd.uniform(0, 0.7)
+            c.drawCircle(x + math.cos(ang) * rr * d, y + math.sin(ang) * rr * 0.8 * d, r * 0.1, P(color=col('#2f9bff', int(a * 0.8 * sw))))
+    c.drawOval(rect, P(color=col(mix_hx('#b0893a', '#5fa8d8', sw), a), stroke=max(2.5, r * 0.06)))
+
+def starch_strands(c, x0, y0, x1, y1, t, order=0.0, water=1.0, alpha=255, n=9, seed=4, locked=0.0):
+    """Starch molecules (amylopectin branches) as strands in a box. order 0 = tangled/loose gel with free water dots,
+    1 = lined up into tight parallel bundles (crystals). locked 0..1 shows water dots caught between the strands."""
+    a = int(alpha); rnd = random.Random(seed); o = ease_in_out(clamp(order))
+    w_, h_ = x1 - x0, y1 - y0
+    c.save(); c.clipRect(skia.Rect(x0, y0, x1, y1), doAntiAlias=True)
+    for i in range(n):
+        ph = rnd.uniform(0, 6.28); amp = rnd.uniform(0.18, 0.3) * h_; fr = rnd.uniform(1.2, 2.2)
+        tx = lerp(rnd.uniform(0.1, 0.9), 0.08 + 0.84 * i / (n - 1), o)
+        p = skia.Path()
+        for k in range(31):
+            u = k / 30
+            yy = y0 + h_ * (0.06 + 0.88 * u)
+            xx = x0 + w_ * tx + (1 - o) * math.sin(u * fr * 6.28 + ph + t * 0.6 * (1 - o)) * amp * 0.6 + o * math.sin(u * 18 + i) * 4
+            (p.moveTo if k == 0 else p.lineTo)(xx, yy)
+        c.drawPath(p, P(color=col('#c99a3a', a), stroke=14))
+        c.drawPath(p, P(color=col('#f6dc95', a), stroke=7))
+    for i in range(14):
+        fx = rnd.uniform(0.05, 0.95); fy = rnd.uniform(0.08, 0.92)
+        jx = math.sin(t * 2 + i) * 10 * (1 - locked); jy = math.cos(t * 1.7 + i) * 10 * (1 - locked)
+        if locked > 0:
+            gi = round(fx * (n - 1) - 0.5) + 0.5
+            fx = lerp(fx, 0.08 + 0.84 * clamp(gi / (n - 1)), locked)
+        c.drawCircle(x0 + w_ * fx + jx, y0 + h_ * fy + jy, 11, rad(x0 + w_ * fx + jx - 3, y0 + h_ * fy + jy - 3, 14, [col('#bfe6ff', int(a * water)), col('#2f9bff', int(a * water))]))
+    c.restore()
+
+def fridge_front(c, x, y, s, alpha=255, cold=0.0, t=0.0, hi=None):
+    """Plain two-door fridge (front), (x, y) = centre, ~420*s x 820*s. Freezer on top. hi = 'fridge'|'freezer' glows."""
+    a = int(alpha); c.save(); c.translate(x, y); c.scale(s, s)
+    c.drawRoundRect(skia.Rect(-214, -400, 214, 424), 40, 40, P(color=col('#0b1a3a', int(a * 0.25)), blur=12))
+    c.drawRoundRect(skia.Rect(-210, -410, 210, 410), 40, 40, lin(c, (-210, 0, 210, 0), [col('#ffffff', a), col('#dbe3ee', a)], vertical=False))
+    for part, (ya, yb) in (('freezer', (-410, -130)), ('fridge', (-130, 410))):
+        if hi == part:
+            c.drawRoundRect(skia.Rect(-216, ya - 6, 216, yb + 6), 34, 34, P(color=col('#2f9bff', int(a * (0.55 + 0.3 * math.sin(t * 5)))), stroke=26, blur=10))
+    c.drawLine(-200, -130, 200, -130, P(color=col('#8a97ad', a), stroke=6))
+    c.drawRoundRect(skia.Rect(-210, -410, 210, 410), 40, 40, P(color=col('#1b2a4a', a), stroke=8))
+    for yy0, yy1 in ((-340, -200), (-60, 120)):
+        c.drawRoundRect(skia.Rect(150, yy0, 172, yy1), 11, 11, P(color=col('#8a97ad', a)))
+    c.drawCircle(-90, -270, 62, P(color=col('#2f9bff', a)))
+    snowflake(c, -90, -270, 44, t, alpha=a)
+    c.restore()

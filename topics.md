@@ -80,10 +80,10 @@ Add new ideas at the bottom. Pick only questions with a clear, well-established 
 - [x] Why does soda fizz? → ep_075_why_does_soda_fizz
 - [x] How do mirrors work? → ep_076_how_do_mirrors_work
 - [x] Why do we yawn? → ep_077_why_do_we_yawn
-- [ ] How do batteries store energy?
-- [ ] Why do we sneeze?
-- [ ] How do tall trees pull water up?
-- [ ] Why does bread go stale?
+- [x] How do batteries store energy? → ep_078_how_do_batteries_store_energy
+- [x] Why do we sneeze? → ep_079_why_do_we_sneeze
+- [x] How do tall trees pull water up? → ep_080_how_do_tall_trees_pull_water_up
+- [x] Why does bread go stale? → ep_081_why_does_bread_go_stale
 - [ ] How does GPS know where you are?
 - [ ] How do lightning rods work?
 - [ ] How do owls fly silently?
