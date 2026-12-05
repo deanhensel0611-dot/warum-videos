@@ -6186,3 +6186,325 @@ def fridge_front(c, x, y, s, alpha=255, cold=0.0, t=0.0, hi=None):
     c.drawCircle(-90, -270, 62, P(color=col('#2f9bff', a)))
     snowflake(c, -90, -270, 44, t, alpha=a)
     c.restore()
+
+# ---------- GPS, lightning rods, owls, Dead Sea (ep_082-085) ----------
+def gps_satellite(c, x, y, s, rot=0.0, alpha=255, beam=0.0):
+    """Plain navigation satellite: gold-foil body, two blue solar wings, antenna panel facing down (+y).
+    (x, y) = body centre, span ~700*s. beam 0..1 = antenna glow (sending)."""
+    a = int(alpha); c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s)
+    # struts
+    c.drawLine(-330, 0, 330, 0, P(color=col('#c9d3e3', a), stroke=10))
+    for sx in (-1, 1):
+        x0, x1 = (90, 340) if sx > 0 else (-340, -90)
+        c.drawRoundRect(skia.Rect(x0 + 2, -54, x1 + 2, 62), 10, 10, P(color=col('#0b1a3a', int(a * 0.25)), blur=6))
+        c.drawRoundRect(skia.Rect(x0, -58, x1, 58), 10, 10, lin(c, (0, -58, 0, 58), [col('#3d7fd9', a), col('#173f8f', a)]))
+        for i in range(1, 5):
+            xx = lerp(x0, x1, i / 5); c.drawLine(xx, -58, xx, 58, P(color=col('#9fc8ff', int(a * 0.55)), stroke=3))
+        c.drawLine(x0, 0, x1, 0, P(color=col('#9fc8ff', int(a * 0.55)), stroke=3))
+        c.drawLine(x0 + 12, -46, lerp(x0, x1, 0.45), -46, P(color=col('#ffffff', int(a * 0.45)), stroke=5))
+        c.drawRoundRect(skia.Rect(x0, -58, x1, 58), 10, 10, P(color=col('#1b2a4a', a), stroke=5))
+    # body (gold foil)
+    body = skia.Rect(-80, -95, 80, 95)
+    c.drawRoundRect(body.makeOffset(4, 6), 16, 16, P(color=col('#0b1a3a', int(a * 0.3)), blur=8))
+    c.drawRoundRect(body, 16, 16, lin(c, (-80, 0, 80, 0), [col('#ffe08a', a), col('#e0a000', a), col('#b87a00', a)], vertical=False, pos=[0, 0.55, 1]))
+    rnd = random.Random(3)
+    for i in range(9):
+        px, py = rnd.uniform(-65, 55), rnd.uniform(-80, 70)
+        c.drawLine(px, py, px + rnd.uniform(10, 28), py + rnd.uniform(-14, 14), P(color=col('#fff4c4', int(a * 0.7)), stroke=4))
+    c.drawRoundRect(body, 16, 16, P(color=col('#1b2a4a', a), stroke=5))
+    # antenna panel underneath
+    c.drawRoundRect(skia.Rect(-70, 95, 70, 125), 8, 8, P(color=col('#f4f7fb', a)))
+    for i in range(5):
+        c.drawCircle(-52 + i * 26, 110, 8, P(color=col('#c9d3e3', a)))
+    c.drawRoundRect(skia.Rect(-70, 95, 70, 125), 8, 8, P(color=col('#1b2a4a', a), stroke=4))
+    if beam > 0:
+        c.drawCircle(0, 125, 70, rad(0, 125, 70, [col('#ffd23f', int(a * 0.8 * beam)), col('#ffd23f', 0)]))
+    c.restore()
+
+def ping_rings(c, x, y, t, start, every=0.6, life=1.8, r1=420, colr='#ffd23f', w=8, alpha=255, n=6):
+    """Full expanding circles emitted from (x, y) every `every` s after `start` (a broadcasting signal)."""
+    if t < start: return
+    for i in range(n):
+        tt = t - start - i * every
+        if tt < 0: continue
+        tt = tt % (every * n)
+        if tt > life: continue
+        u = tt / life
+        c.drawCircle(x, y, 20 + r1 * u, P(color=col(colr, int(alpha * (1 - u) * 0.9)), stroke=w))
+
+def phone_map(c, x, y, s, t=0.0, dot=1.0, alpha=255, pulse=True):
+    """Generic phone showing a plain street map with a blue location dot (no app branding). (x, y) = centre, ~400*s x 800*s."""
+    a = int(alpha); c.save(); c.translate(x, y); c.scale(s, s)
+    c.drawRoundRect(skia.Rect(-192, -380, 208, 420), 64, 64, P(color=col('#0b1a3a', int(a * 0.3)), blur=14))
+    c.drawRoundRect(skia.Rect(-200, -400, 200, 400), 64, 64, lin(c, (0, -400, 0, 400), [col('#2b3a5c', a), col('#1b2a4a', a)]))
+    scr = skia.RRect.MakeRectXY(skia.Rect(-178, -378, 178, 378), 46, 46)
+    c.save(); c.clipRRect(scr, doAntiAlias=True)
+    c.drawRect(skia.Rect(-178, -378, 178, 378), P(color=col('#eef2e6', a)))
+    c.drawRoundRect(skia.Rect(40, -300, 170, -150), 30, 30, P(color=col('#bfe5a8', a)))     # park
+    c.drawRoundRect(skia.Rect(-170, 120, -40, 260), 30, 30, P(color=col('#bfe5a8', a)))
+    rv = skia.Path(); rv.moveTo(-200, -120); rv.cubicTo(-60, -170, 60, -40, 200, -90)
+    c.drawPath(rv, P(color=col('#9fd3ff', a), stroke=46))                                     # river
+    for xx in (-90, 70):
+        c.drawLine(xx, -400, xx, 400, P(color=col('#ffffff', a), stroke=30))
+    for yy in (-230, 40, 300):
+        c.drawLine(-200, yy, 200, yy, P(color=col('#ffffff', a), stroke=30))
+    c.drawLine(-200, 360, 200, -380, P(color=col('#ffe7a3', a), stroke=34))                  # main road
+    c.restore()
+    if dot > 0:
+        k = clamp(dot); dx, dy = 70, 40
+        if pulse:
+            u = (t * 0.8) % 1.0
+            c.drawCircle(dx, dy, 30 + 70 * u, P(color=col('#2f9bff', int(a * 0.45 * (1 - u) * k))))
+        c.drawCircle(dx, dy, 52 * k, P(color=col('#2f9bff', int(a * 0.22))))
+        c.drawCircle(dx, dy, 28 * k, P(color=col('#ffffff', a)))
+        c.drawCircle(dx, dy, 20 * k, P(color=col('#2f9bff', a)))
+    c.drawRoundRect(skia.Rect(-50, -362, 50, -336), 13, 13, P(color=col('#1b2a4a', a)))
+    c.restore()
+
+def skyscraper(c, x, y_base, s, t=0.0, rod=1.0, cable=1.0, current=0.0, alpha=255, rod_glow=0.0):
+    """Plain tall building with a lightning rod on top and a down conductor along its right side into a ground rod.
+    (x, y_base) = bottom centre; height ~ 900*s, width ~ 300*s. current 0..1 = a glowing pulse running from the rod tip
+    down the cable into the ground (1 = arrived, spreading in the soil)."""
+    a = int(alpha); c.save(); c.translate(x, y_base); c.scale(s, s)
+    c.drawRect(skia.Rect(-150 + 10, -900 + 10, 150 + 10, 0), P(color=col('#0b1a3a', int(a * 0.18)), blur=10))
+    c.drawRect(skia.Rect(-150, -900, 150, 0), lin(c, (-150, 0, 150, 0), [col('#dfe7f2', a), col('#b7c5d9', a)], vertical=False))
+    c.drawRect(skia.Rect(-100, -1000, 100, -900), P(color=col('#c9d5e6', a)))
+    for r_ in range(16):
+        for k in range(5):
+            wx = -120 + k * 52; wy = -870 + r_ * 52
+            lit = ((r_ * 7 + k * 3) % 5) == 0
+            c.drawRoundRect(skia.Rect(wx, wy, wx + 34, wy + 32), 4, 4, P(color=col('#ffe08a' if lit else '#7fa9d9', a)))
+    c.drawRect(skia.Rect(-150, -900, 150, 0), P(color=col('#1b2a4a', a), stroke=6))
+    c.drawRect(skia.Rect(-100, -1000, 100, -900), P(color=col('#1b2a4a', a), stroke=6))
+    tip = -1000 - 200 * clamp(rod)
+    if rod > 0:
+        c.drawLine(0, -1000, 0, tip, P(color=col('#5a6478', a), stroke=14))
+        c.drawCircle(0, tip, 10, P(color=col('#5a6478', a)))
+        if rod_glow > 0:
+            c.drawCircle(0, tip, 60, rad(0, tip, 60, [col('#fff6a8', int(a * rod_glow)), col('#fff6a8', 0)]))
+    path = [(0, -1000), (120, -1000), (120, -900), (172, -880), (172, 0), (172, 140)]
+    if cable > 0:
+        pp = skia.Path(); pp.moveTo(*path[0])
+        for q in path[1:]: pp.lineTo(*q)
+        c.drawPath(pp, P(color=col('#c46a2b', int(a * clamp(cable))), stroke=12))
+        c.drawLine(172, 0, 172, 160, P(color=col('#5a6478', int(a * clamp(cable))), stroke=16))
+    if current > 0:
+        full = [(0, tip)] + path
+        segs = [math.hypot(full[i + 1][0] - full[i][0], full[i + 1][1] - full[i][1]) for i in range(len(full) - 1)]
+        L = sum(segs); d = clamp(current) * L
+        acc = 0; px, py = full[-1]
+        for i, sg in enumerate(segs):
+            if acc + sg >= d:
+                u = (d - acc) / sg; px = lerp(full[i][0], full[i + 1][0], u); py = lerp(full[i][1], full[i + 1][1], u); break
+            acc += sg
+        # glowing travelled part
+        acc = 0; gp = skia.Path(); gp.moveTo(*full[0])
+        for i, sg in enumerate(segs):
+            if acc + sg >= d: gp.lineTo(px, py); break
+            gp.lineTo(*full[i + 1]); acc += sg
+        c.drawPath(gp, P(color=col('#b9d9ff', int(a * 0.7)), stroke=34, blur=12))
+        c.drawPath(gp, P(color=col('#fff6a8', a), stroke=12))
+        c.drawCircle(px, py, 34, rad(px, py, 34, [col('#ffffff', a), col('#fff6a8', int(a * 0.6)), col('#fff6a8', 0)]))
+        if current >= 1.0:
+            for i in range(8):
+                ang = math.radians(20 + i * 20)
+                c.drawLine(172, 160, 172 + math.cos(ang) * 120, 160 + math.sin(ang) * 80, P(color=col('#fff6a8', int(a * 0.6)), stroke=6))
+    c.restore()
+    return (x, y_base - (1000 + 200 * clamp(rod)) * s)
+
+def owl_flying(c, x, y, s, t, flap=None, alpha=255, body='#a8774a', face='#f3e6cc', eyes='#ffc21f', rot=0.0):
+    """Plain owl gliding towards the viewer, seen from the front-above: broad rounded wings with fingered tips,
+    round facial disc, natural eyes (no smile). (x, y) = body centre, span ~1000*s. flap = phase 0..1 (None = slow glide)."""
+    a = int(alpha); c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s)
+    dark = mix_hx(body, '#000000', 0.3); light = mix_hx(body, '#ffffff', 0.4)
+    ph = 0.25 if flap is None else flap % 1.0
+    lift = math.sin(ph * 2 * math.pi) if flap is not None else 0.08 * math.sin(t * 1.6)
+    for sx in (-1, 1):
+        c.save(); c.scale(sx, 1)
+        c.translate(40, -10); c.rotate(-18 * lift)
+        # primaries: separated finger feathers fanning from the wrist
+        wx, wy = 300, -70
+        for k in range(6):
+            ang = math.radians(-14 + k * 17); L = 230 - k * 14
+            fx, fy = wx + math.cos(ang) * L, wy + math.sin(ang) * L
+            fp = skia.Path(); nx, ny = -math.sin(ang) * 26, math.cos(ang) * 26
+            fp.moveTo(wx - nx, wy - ny); fp.quadTo(fx - nx * 0.6, fy - ny * 0.6, fx, fy); fp.quadTo(fx + nx * 0.7, fy + ny * 0.7, wx + nx, wy + ny); fp.close()
+            c.drawPath(fp, lin(c, (wx, 0, fx, 0), [col(body, a), col(dark, a)], vertical=False))
+            c.drawPath(fp, P(color=col('#3a2614', int(a * 0.5)), stroke=3))
+            for b in range(3):
+                u = 0.35 + b * 0.2
+                bx, by = lerp(wx, fx, u), lerp(wy, fy, u)
+                c.drawLine(bx - nx * 0.6, by - ny * 0.6, bx + nx * 0.6, by + ny * 0.6, P(color=col(light, int(a * 0.6)), stroke=5))
+        # inner wing with scalloped trailing edge
+        wp = skia.Path(); wp.moveTo(0, -45)
+        wp.cubicTo(100, -110, 230, -110, 320, -80)
+        wp.lineTo(350, 0)
+        sc = [(350, 0), (300, 60), (240, 78), (175, 86), (110, 86), (45, 78), (0, 70)]
+        for i in range(1, len(sc)):
+            mx_, my_ = (sc[i - 1][0] + sc[i][0]) / 2, (sc[i - 1][1] + sc[i][1]) / 2 + 22
+            wp.quadTo(mx_, my_, *sc[i])
+        wp.close()
+        c.drawPath(wp, lin(c, (0, -110, 0, 90), [col(light, a), col(body, a), col(dark, a)], pos=[0, 0.5, 1]))
+        for k in range(6):   # covert rows
+            fx = 40 + k * 50
+            c.drawLine(fx, -50 - k * 4, fx - 20, 50, P(color=col(dark, int(a * 0.35)), stroke=4))
+        for k in range(4):
+            c.drawCircle(80 + k * 60, -40, 7, P(color=col(light, int(a * 0.7))))
+        c.drawPath(wp, P(color=col('#3a2614', int(a * 0.6)), stroke=4))
+        c.restore()
+    # tail
+    tp = skia.Path(); tp.moveTo(-45, 80); tp.lineTo(45, 80); tp.lineTo(60, 170); tp.lineTo(-60, 170); tp.close()
+    c.drawPath(tp, P(color=col(dark, a)))
+    # body
+    c.drawOval(skia.Rect(-80, -80, 80, 130), lin(c, (0, -80, 0, 130), [col(face, a), col(mix_hx(face, body, 0.35), a)]))
+    for r_ in range(4):
+        for k in range(3):
+            c.drawLine(-36 + k * 30, -10 + r_ * 32, -28 + k * 30, -2 + r_ * 32, P(color=col(dark, int(a * 0.5)), stroke=4))
+    # head + facial disc
+    c.drawCircle(0, -120, 92, P(color=col(body, a)))
+    hd = skia.Path(); hd.moveTo(-88, -110); hd.cubicTo(-90, -190, 90, -190, 88, -110); hd.cubicTo(80, -50, -80, -50, -88, -110); hd.close()
+    c.drawPath(hd, P(color=col(face, a)))
+    c.drawLine(0, -175, 0, -112, P(color=col(mix_hx(face, body, 0.5), a), stroke=6))
+    for sx in (-1, 1):
+        ex = sx * 38
+        c.drawCircle(ex, -120, 26, P(color=col(eyes, a)))
+        c.drawCircle(ex, -120, 13, P(color=col('#14181f', a)))
+        c.drawCircle(ex - 5, -125, 4, P(color=col('#ffffff', a)))
+        c.drawCircle(ex, -120, 26, P(color=col('#3a2614', int(a * 0.6)), stroke=3))
+    bk = skia.Path(); bk.moveTo(-10, -98); bk.lineTo(10, -98); bk.lineTo(0, -76); bk.close()
+    c.drawPath(bk, P(color=col('#6b5a45', a)))
+    c.restore()
+
+def owl_feather(c, x, y, s, t=0.0, comb=0.0, fringe=0.0, velvet=0.0, alpha=255, plain=False):
+    """Big flight feather, horizontal, quill on the left. Leading edge = top, trailing edge = bottom.
+    comb / fringe / velvet 0..1 highlight the owl's three silent-flight features; plain=True draws an ordinary
+    (pigeon-like) feather with a clean hard edge and no fringe."""
+    a = int(alpha); c.save(); c.translate(x, y); c.scale(s, s)
+    base = '#c9a37a' if not plain else '#9fb0c4'
+    top = skia.Path(); top.moveTo(-380, 0); top.cubicTo(-250, -60, 150, -95, 400, -30); top.lineTo(400, 0); top.close()
+    bot = skia.Path(); bot.moveTo(-380, 0); bot.lineTo(400, 0); bot.cubicTo(250, 120, -150, 150, -300, 60); bot.close()
+    c.drawPath(top, lin(c, (0, -95, 0, 0), [col(mix_hx(base, '#ffffff', 0.25), a), col(base, a)]))
+    c.drawPath(bot, lin(c, (0, 0, 0, 150), [col(base, a), col(mix_hx(base, '#5a3b20' if not plain else '#3b4a66', 0.3), a)]))
+    for k in range(18):
+        u = k / 17; xx = lerp(-300, 360, u)
+        c.drawLine(xx, 0, xx + 50, -55 * math.sin(math.pi * (0.15 + 0.8 * u)) - 8, P(color=col('#ffffff', int(a * 0.22)), stroke=3))
+        c.drawLine(xx, 0, xx + 60, 95 * math.sin(math.pi * (0.1 + 0.85 * u)) + 10, P(color=col('#3a2614', int(a * 0.22)), stroke=3))
+    if velvet > 0 and not plain:
+        rnd = random.Random(7)
+        for i in range(160):
+            px = rnd.uniform(-280, 360); py = rnd.uniform(-60, 100)
+            if py < 0 and py < -70 * math.sin(math.pi * clamp((px + 380) / 780)): continue
+            c.drawCircle(px, py, rnd.uniform(2.5, 5), P(color=col('#fff4e0', int(a * 0.55 * velvet)), blur=1.5))
+    if not plain:
+        rnd = random.Random(11)
+        for i in range(40):   # trailing-edge fringe
+            u = i / 39; bx = lerp(-280, 380, u)
+            by = 125 * math.sin(math.pi * (0.08 + 0.85 * u)) * (1 if u < 0.95 else 0.5) + 6
+            ln = 26 + 10 * math.sin(i * 1.7) + 18 * fringe
+            sw = math.sin(t * 2.4 + i * 0.8) * 4
+            c.drawLine(bx, by - 6, bx + 8 + sw, by + ln, P(color=col(mix_hx(base, '#ffffff', 0.15), int(a * (0.75 + 0.25 * fringe))), stroke=4))
+        if fringe > 0:
+            fp = skia.Path(); fp.moveTo(-300, 60); fp.cubicTo(-150, 160, 250, 130, 400, 10)
+            c.drawPath(fp, P(color=col('#2f9bff', int(a * 0.55 * fringe)), stroke=12, blur=8))
+        for i in range(34):   # leading-edge comb (tiny hooks)
+            u = i / 33; bx = lerp(-330, 380, u)
+            by = -(-0.0 + 85 * math.sin(math.pi * clamp(0.1 + 0.85 * u))) + 8
+            hk = skia.Path(); hk.moveTo(bx, by); hk.cubicTo(bx - 4, by - 20, bx + 10, by - 30, bx + 20, by - 30)
+            c.drawPath(hk, P(color=col('#6b4a2a' if comb < 0.5 else '#ff5c85', int(a * (0.7 + 0.3 * comb))), stroke=4 + 2 * comb))
+    else:
+        ep = skia.Path(); ep.moveTo(-300, 60); ep.cubicTo(-150, 150, 250, 120, 400, 0)
+        c.drawPath(ep, P(color=col('#3b4a66', a), stroke=5))
+    c.drawLine(-470, 6, 410, -4, P(color=col('#f6ecd8', a), stroke=12))
+    c.drawLine(-470, 6, 410, -4, P(color=col('#8a6a45', int(a * 0.6)), stroke=3))
+    c.restore()
+
+def swirl(c, x, y, r, t, alpha=255, colr='#ffffff', w=8, spin=1.0):
+    """Small spiral eddy (turbulence)."""
+    a = int(alpha); p = skia.Path(); n = 40
+    for i in range(n + 1):
+        u = i / n; ang = u * 4.2 * math.pi + t * 5 * spin; rr = r * (1 - u * 0.85)
+        px, py = x + math.cos(ang) * rr, y + math.sin(ang) * rr
+        if i == 0: p.moveTo(px, py)
+        else: p.lineTo(px, py)
+    c.drawPath(p, P(color=col(colr, a), stroke=w))
+
+def floating_person(c, x, y, s, t=0.0, sink=0.0, alpha=255, skin='#f2c9a6', hair='#4a3326', suit='#ff5c85', book=0.0):
+    """Plain adult lying on their back on the water, side view, head on the left. (x, y) = waterline at the belly;
+    sink 0..1 = how deep the body sits (0 = riding high like in the Dead Sea, 1 = mostly under like in fresh water).
+    Draw water OVER this with floating_water() so the submerged part looks under water. book 0..1 = holds a book up."""
+    a = int(alpha); c.save(); c.translate(x, y + lerp(-30, 48, clamp(sink)) + 4 * math.sin(t * 1.8)); c.scale(s, s)
+    c.rotate(lerp(-3, 4, clamp(sink)))
+    # legs
+    for dy, sh in ((6, 0.12), (0, 0.0)):
+        lg = skia.Path(); lg.moveTo(80, -20 + dy); lg.cubicTo(200, -30 + dy, 330, -30 + dy, 400, -26 + dy)
+        c.drawPath(lg, P(color=col(mix_hx(skin, '#000000', sh), a), stroke=46))
+        c.drawOval(skia.Rect(392, -60 + dy, 430, -18 + dy), P(color=col(mix_hx(skin, '#000000', sh), a)))
+    # torso + swimsuit
+    tr = skia.Path(); tr.moveTo(-200, -40); tr.cubicTo(-120, -82, 60, -78, 110, -44); tr.cubicTo(120, -10, 80, 12, 0, 14)
+    tr.cubicTo(-90, 14, -190, 10, -200, -40); tr.close()
+    c.drawPath(tr, lin(c, (0, -82, 0, 14), [col(mix_hx(suit, '#ffffff', 0.2), a), col(mix_hx(suit, '#1b2a4a', 0.25), a)]))
+    c.drawPath(tr, P(color=col('#1b2a4a', int(a * 0.35)), stroke=3))
+    # arm (holding book or resting on belly)
+    if book > 0:
+        k = clamp(book)
+        c.drawLine(-120, -60, -60, lerp(-80, -170, k), P(color=col(skin, a), stroke=34))
+        c.save(); c.translate(-50, lerp(-90, -200, k)); c.rotate(-12)
+        c.drawRoundRect(skia.Rect(-70, -50, 70, 40), 6, 6, P(color=col('#2f9bff', int(a * k))))
+        c.drawRoundRect(skia.Rect(-62, -44, 62, 34), 4, 4, P(color=col('#ffffff', int(a * k))))
+        c.drawLine(0, -46, 0, 36, P(color=col('#1b2a4a', int(a * k)), stroke=4))
+        for i in range(3):
+            c.drawLine(-50, -26 + i * 18, -12, -26 + i * 18, P(color=col('#b9c6d8', int(a * k)), stroke=4))
+            c.drawLine(12, -26 + i * 18, 50, -26 + i * 18, P(color=col('#b9c6d8', int(a * k)), stroke=4))
+        c.restore()
+    else:
+        c.drawLine(-130, -58, 0, -70, P(color=col(skin, a), stroke=34))
+    # head
+    c.drawCircle(-262, -50, 58, P(color=col(skin, a)))
+    hp = skia.Path(); hp.addArc(skia.Rect(-322, -110, -202, 10), 150, 160); c.drawPath(hp, P(color=col(hair, a), stroke=26))
+    c.drawCircle(-286, -86, 7, P(color=col('#14181f', a)))
+    c.drawLine(-312, -72, -322, -60, P(color=col(mix_hx(skin, '#000000', 0.2), a), stroke=6))
+    c.restore()
+
+def floating_water(c, y, t, x0=0, x1=W, y1=H, salty=0.0, alpha=255):
+    """Semi-transparent water layer drawn OVER floating_person; salty 0..1 shifts colour toward the Dead Sea's
+    pale turquoise and adds sparkling salt specks."""
+    a = int(alpha)
+    c1 = mix_hx('#4fb3ff', '#7fe0d6', salty); c2 = mix_hx('#1a5fc9', '#2a9fa8', salty)
+    p = skia.Path(); p.moveTo(x0, y1)
+    for i in range(41):
+        xx = lerp(x0, x1, i / 40); p.lineTo(xx, y + 8 * math.sin(xx / 70 + t * 2.2))
+    p.lineTo(x1, y1); p.close()
+    c.drawPath(p, lin(c, (0, y, 0, y1), [col(c1, int(a * 0.72)), col(c2, int(a * 0.92))]))
+    c.drawPath(p, P(color=col('#ffffff', int(a * 0.6)), stroke=0.01))
+    hl = skia.Path()
+    for i in range(41):
+        xx = lerp(x0, x1, i / 40); yy = y + 8 * math.sin(xx / 70 + t * 2.2)
+        if i == 0: hl.moveTo(xx, yy)
+        else: hl.lineTo(xx, yy)
+    c.drawPath(hl, P(color=col('#ffffff', int(a * 0.8)), stroke=6))
+    if salty > 0:
+        rnd = random.Random(5)
+        for i in range(30):
+            px = rnd.uniform(x0, x1); py = rnd.uniform(y + 30, y1)
+            tw = 0.5 + 0.5 * math.sin(t * 3 + i)
+            c.drawRect(skia.Rect(px - 4, py - 4, px + 4, py + 4), P(color=col('#ffffff', int(a * 0.5 * salty * tw))))
+
+def balance_scale(c, x, y, s, tilt=0.0, alpha=255, left=None, right=None):
+    """Plain beam balance. (x, y) = pivot; tilt in degrees (positive = right side down).
+    left/right = callables f(c, px, py) drawing the load hanging at the pan centre (pan top at py)."""
+    a = int(alpha); c.save(); c.translate(x, y); c.scale(s, s)
+    c.drawRect(skia.Rect(-14, 0, 14, 420), P(color=col('#5a6478', a)))
+    c.drawRoundRect(skia.Rect(-120, 420, 120, 450), 12, 12, P(color=col('#1b2a4a', a)))
+    ang = math.radians(tilt); L = 330
+    lx, ly = -L * math.cos(ang), -L * math.sin(ang); rx, ry = L * math.cos(ang), L * math.sin(ang)
+    c.drawLine(lx, ly, rx, ry, P(color=col('#1b2a4a', a), stroke=18))
+    c.drawCircle(0, 0, 22, P(color=col('#ffd23f', a))); c.drawCircle(0, 0, 22, P(color=col('#1b2a4a', a), stroke=5))
+    for (px, py, fn) in ((lx, ly, left), (rx, ry, right)):
+        pan_y = py + 230
+        c.drawLine(px, py, px - 90, pan_y, P(color=col('#5a6478', a), stroke=5))
+        c.drawLine(px, py, px + 90, pan_y, P(color=col('#5a6478', a), stroke=5))
+        c.drawCircle(px, py, 10, P(color=col('#1b2a4a', a)))
+        if fn is not None: fn(c, px, pan_y)
+        pp = skia.Path(); pp.moveTo(px - 120, pan_y); pp.cubicTo(px - 90, pan_y + 50, px + 90, pan_y + 50, px + 120, pan_y); pp.close()
+        c.drawPath(pp, P(color=col('#c9d3e3', a))); c.drawPath(pp, P(color=col('#1b2a4a', a), stroke=5))
+    c.restore()

@@ -84,10 +84,10 @@ Add new ideas at the bottom. Pick only questions with a clear, well-established 
 - [x] Why do we sneeze? → ep_079_why_do_we_sneeze
 - [x] How do tall trees pull water up? → ep_080_how_do_tall_trees_pull_water_up
 - [x] Why does bread go stale? → ep_081_why_does_bread_go_stale
-- [ ] How does GPS know where you are?
-- [ ] How do lightning rods work?
-- [ ] How do owls fly silently?
-- [ ] Why do you float so easily in the Dead Sea?
+- [x] How does GPS know where you are? (ep_082_how_does_gps_know_where_you_are)
+- [x] How do lightning rods work? (ep_083_how_do_lightning_rods_work)
+- [x] How do owls fly silently? (ep_084_how_do_owls_fly_silently)
+- [x] Why do you float so easily in the Dead Sea? (ep_085_why_do_you_float_in_the_dead_sea)
 - [ ] How do fireworks get their colors?
 - [ ] How do dolphins sleep?
 - [ ] Why is glass see-through?
