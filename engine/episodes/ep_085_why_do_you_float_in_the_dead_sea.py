@@ -150,7 +150,7 @@ def s5(c, t, D, cues):
         floating_water(c, wl, t + i, x0=120, x1=960, y1=y0 + 330, salty=salty)
         c.restore()
         label_pill(c, lab, 260, y0 + 50, size=34, k=ease_back(prog(t, t0 + 0.3 + i * 0.4, 0.4)), fill=NAVY, hi=hi)
-    label_pill(c, 'sink a LITTLE', 540, 690, size=46, k=ease_back(prog(t, t0 + 0.6, 0.4)) * (1 - prog(t, t1, 0.3)), fill=NAVY, hi=TEAL)
+    label_pill(c, 'fresh: sink DEEP', 540, 690, size=46, k=ease_back(prog(t, t0 + 0.6, 0.4)) * (1 - prog(t, t1, 0.3)), fill=NAVY, hi=SKYB)
     if t > t1:
         label_pill(c, 'ride HIGH', 540, 690, size=46, k=ease_back(prog(t, t1 + 0.2, 0.4)), fill=NAVY, hi=GOLD)
 
