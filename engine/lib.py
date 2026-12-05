@@ -474,10 +474,46 @@ def build(episode, outdir, workers=2):
 
 XFADE = 0.4
 
+CAM_ANCHOR = (W / 2, 700)   # zooms pivot on the label line (y~690) so stage labels never drift into the caption zone
+
+def cam_transform(cam, t, D):
+    """Per-scene 2D camera (design pass, see engine/DESIGN.md). cam = dict(kind=..., amount=..., focus=(x, y),
+    start=0.0, dur=None). kinds:
+      'push'  slow zoom in (the default when a scene has no cam; amount 0.035)
+      'pull'  starts zoomed in on `focus`, pulls back to the full stage (a reveal)
+      'punch' fast push to `focus` at `start` (ease_back over `dur`, default 0.45 s), then holds - for the aha beat
+      'pan'   drifts sideways across the stage (amount = zoom margin, ~0.06-0.12; negative = right -> left)
+      'tilt'  stage drifts up into place (camera tilts down, a 'look down' reveal; negative = drifts down)
+      'still' locked-off frame (use for a held breath / silence)
+    Zooms pivot on (focus_x, y=700): only focus x is used, the pivot height always stays on the label line,
+    so a zoom spreads the stage downward/sideways; pan/tilt never move the label line upward,
+    so pills at y~690 stay out of the caption zone (y 330-560). Returns (zoom, cx, cy, dx, dy)."""
+    kind = cam.get('kind', 'push'); a = cam.get('amount', 0.035)
+    fx = cam.get('focus', CAM_ANCHOR)[0]; fy = CAM_ANCHOR[1]   # zooms always pivot on the label line (y=700)
+    st = cam.get('start', 0.0); du = cam.get('dur') or max(D - st, 0.1)
+    u = ease_in_out(clamp((t - st) / du))
+    ax, ay = CAM_ANCHOR
+    if kind == 'still': return 1.0, ax, ay, 0.0, 0.0
+    if kind == 'push': return 1.0 + a * u, fx, fy, 0.0, 0.0
+    if kind == 'pull': return 1.0 + a * (1 - u), fx, fy, 0.0, 0.0
+    if kind == 'punch':
+        k = ease_back(clamp((t - st) / cam.get('dur', 0.45)))
+        return 1.0 + a * k, fx, fy, 0.0, 0.0
+    if kind == 'pan':
+        z = 1.0 + abs(a); span = ax * abs(a) * 0.9
+        off = lerp(span, -span, u) * (1 if a > 0 else -1)
+        return z, ax, ay, off, 0.0
+    if kind == 'tilt':
+        z = 1.0 + abs(a); span = ay * abs(a) * 0.9
+        off = lerp(span, 0.0, u) if a > 0 else lerp(0.0, span, u)
+        return z, ax, ay, 0.0, off
+    return 1.0, ax, ay, 0.0, 0.0
+
 def draw_full(sc, c, t, D, cues):
     c.save()
-    z = 1.0 + 0.035 * ease_in_out(clamp(t / max(D, 0.1)))
-    c.translate(W / 2, H / 2); c.scale(z, z); c.translate(-W / 2, -H / 2)
+    z, cx, cy, dx, dy = cam_transform(sc.get('cam', {}), t, D)
+    c.translate(dx, dy)
+    c.translate(cx, cy); c.scale(z, z); c.translate(-cx, -cy)
     sc['draw'](c, t, D, cues)
     c.restore()
     if sc.get('captions', True):

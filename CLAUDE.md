@@ -9,8 +9,9 @@ Owner: Dean. He talks German – write all chat messages to him in **German**, t
 2. Take the **first 4 open topics** from `topics.md` (4 videos per day since 2026-11-22, Dean's decision).
 3. For each topic:
    - Fact-check the explanation with a web search before writing (kids must not learn wrong facts). Keep it simple but true; no invented facts.
-   - Write `engine/episodes/ep_NNN_<slug>.py` (next free number) following `ep_001_why_is_the_sky_blue.py` as the reference for structure and quality.
-   - `python3 engine/run.py ep_NNN_<slug> /tmp/out/ep_NNN preview` → look at the preview JPGs (Read tool). Fix overlapping text, elements in the caption zone, anything cut off or ugly.
+   - **Design pass:** read `engine/DESIGN.md` (directing method adapted from Lemo-Opuscar). Write the `Treatment:` block (3 candidate structures, arc, benchmark, signature shot, camera plan) into the episode docstring before drawing.
+   - Write `engine/episodes/ep_NNN_<slug>.py` (next free number) following `ep_001_why_is_the_sky_blue.py` as the reference for structure and quality. Use per-scene `cam=dict(kind=...)` (≥4 different camera moves, one scene `signature=True`).
+   - `python3 engine/run.py ep_NNN_<slug> /tmp/out/ep_NNN preview`, then `python3 engine/review.py ep_NNN_<slug> /tmp/out/ep_NNN` → look at every contact sheet in `/tmp/out/ep_NNN/review/` (Read tool, two passes) and fix the WARN/FAIL lines. Fix overlapping text, elements in the caption zone, anything cut off or ugly.
    - **Quality pass (mandatory, before rendering)** – fix until every point holds:
      - Look: only the style_guide palette + accents, one illustration style, recurring props look identical in every scene.
      - Anti-slop: all text is real typography from `text_block`/captions; no scene that looks generic or interchangeable (redo it); no shot static for more than 3 s; no transition type more than twice (the engine cycles fade/slide/wipe/punch; override with `trans=` per scene if needed).
