@@ -88,11 +88,15 @@ Add new ideas at the bottom. Pick only questions with a clear, well-established 
 - [x] How do lightning rods work? (ep_083_how_do_lightning_rods_work)
 - [x] How do owls fly silently? (ep_084_how_do_owls_fly_silently)
 - [x] Why do you float so easily in the Dead Sea? (ep_085_why_do_you_float_in_the_dead_sea)
-- [ ] How do fireworks get their colors?
-- [ ] How do dolphins sleep?
-- [ ] Why is glass see-through?
-- [ ] How do camels survive without water?
+- [x] How do fireworks get their colors? (ep_086_how_do_fireworks_get_their_colors)
+- [x] How do dolphins sleep? (ep_087_how_do_dolphins_sleep)
+- [x] Why is glass see-through? (ep_088_why_is_glass_see_through)
+- [x] How do camels survive without water? (ep_089_how_do_camels_survive_without_water)
 - [ ] Why do we get brain freeze?
 - [ ] How do touchscreens know where you tap?
 - [ ] Why does hot air rise?
 - [ ] How do bees see flowers?
+- [ ] Why do we have fingerprints?
+- [ ] How do glow-in-the-dark stickers glow?
+- [ ] Why is ice so slippery?
+- [ ] Why do knuckles crack?

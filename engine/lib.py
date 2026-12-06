@@ -6544,3 +6544,296 @@ def balance_scale(c, x, y, s, tilt=0.0, alpha=255, left=None, right=None):
         pp = skia.Path(); pp.moveTo(px - 120, pan_y); pp.cubicTo(px - 90, pan_y + 50, px + 90, pan_y + 50, px + 120, pan_y); pp.close()
         c.drawPath(pp, P(color=col('#c9d3e3', a))); c.drawPath(pp, P(color=col('#1b2a4a', a), stroke=5))
     c.restore()
+
+# ---------------- ep_086+: fireworks, dolphins, glass, camels ----------------
+FW_COLS = {'strontium': '#ff3b4f', 'sodium': '#ffb21f', 'barium': '#57e36a', 'copper': '#3d8bff', 'purple': '#b45cff'}
+
+def firework_burst(c, x, y, R, k, hexcol, t=0.0, seed=0, n=40, fade=None, core=True, alpha=255):
+    """Peony-style burst centred at (x, y). k 0..1 = progress since the break (sparks fly out with ease_out,
+    droop a little with gravity, trail behind them and fade out near the end). fade overrides the fade (0..1)."""
+    if k <= 0: return
+    a = int(alpha); rnd = random.Random(seed)
+    e = ease_out(clamp(k * 1.6)); g = 0.22 * R * k * k
+    fd = (1 - clamp((k - 0.62) / 0.38)) if fade is None else (1 - fade)
+    if fd <= 0: return
+    if core and k < 0.35:
+        fl = 1 - k / 0.35
+        c.drawCircle(x, y, R * 0.55, rad(x, y, R * 0.55, [col('#ffffff', int(a * 0.9 * fl)), col(hexcol, int(a * 0.5 * fl)), col(hexcol, 0)], [0, 0.3, 1]))
+    c.drawCircle(x, y + g * 0.6, R * 1.2, rad(x, y + g * 0.6, R * 1.2, [col(hexcol, int(a * 0.16 * fd)), col(hexcol, 0)]))
+    for i in range(n):
+        ang = 2 * math.pi * (i + rnd.uniform(-0.25, 0.25)) / n
+        rr = R * rnd.uniform(0.82, 1.0) * e
+        sx, sy = x + math.cos(ang) * rr, y + math.sin(ang) * rr + g
+        tl = R * 0.32 * (1 - 0.5 * k)
+        tx, ty = x + math.cos(ang) * max(0, rr - tl), y + math.sin(ang) * max(0, rr - tl) + g * 0.7
+        tw = 0.75 + 0.25 * math.sin(t * 23 + i * 1.7)
+        sh = skia.GradientShader.MakeLinear(points=[(tx, ty), (sx, sy)], colors=[col(hexcol, 0), col(hexcol, int(a * fd * 0.9))])
+        pp = skia.Paint(AntiAlias=True); pp.setShader(sh); pp.setStyle(skia.Paint.kStroke_Style); pp.setStrokeWidth(max(2.0, R * 0.022)); pp.setStrokeCap(skia.Paint.kRound_Cap)
+        c.drawLine(tx, ty, sx, sy, pp)
+        rs = max(2.5, R * 0.026)
+        c.drawCircle(sx, sy, rs * 2.6, P(color=col(hexcol, int(a * 0.35 * fd * tw)), blur=rs * 1.4))
+        c.drawCircle(sx, sy, rs, P(color=col(mix_hx(hexcol, '#ffffff', 0.6), int(a * fd * tw))))
+
+def firework_rise(c, x, y0, y1, k, alpha=255):
+    """Rising shell trail from (x, y0) up to (x, y1); k 0..1 = progress (ease_out). Returns the head position."""
+    if k <= 0: return (x, y0)
+    a = int(alpha); hy = lerp(y0, y1, ease_out(k)); ty = min(y0, hy + 260)
+    sh = skia.GradientShader.MakeLinear(points=[(x, ty), (x, hy)], colors=[col('#ffcf7a', 0), col('#ffe9b0', int(a * 0.9))])
+    pp = skia.Paint(AntiAlias=True); pp.setShader(sh); pp.setStyle(skia.Paint.kStroke_Style); pp.setStrokeWidth(6); pp.setStrokeCap(skia.Paint.kRound_Cap)
+    c.drawLine(x, ty, x, hy, pp)
+    c.drawCircle(x, hy, 14, P(color=col('#ffd27a', int(a * 0.5)), blur=8)); c.drawCircle(x, hy, 6, P(color=col('#fff6dc', a)))
+    return (x, hy)
+
+def city_skyline(c, y, alpha=255, colr='#141a3a', lights=True, seed=4):
+    """Plain silhouette skyline along the bottom, roofline around y (lit windows optional)."""
+    a = int(alpha); rnd = random.Random(seed); x = -20
+    while x < W + 20:
+        bw = rnd.uniform(70, 150); bh = rnd.uniform(60, 260)
+        r_ = skia.Rect(x, y - bh, x + bw, H)
+        c.drawRect(r_, P(color=col(colr, a)))
+        if lights:
+            for wy in range(int(y - bh + 24), int(min(H, y + 220)), 38):
+                for wx in range(int(x + 16), int(x + bw - 16), 30):
+                    if rnd.random() < 0.28:
+                        c.drawRect(skia.Rect(wx, wy, wx + 12, wy + 16), P(color=col('#ffd98a', int(a * 0.55))))
+        x += bw + rnd.uniform(-6, 10)
+
+def star_pellet(c, x, y, r, hexcol, burn=0.0, alpha=255, label=None):
+    """Pyrotechnic 'star': a rough round pellet of metal salt + fuel in hexcol. burn 0..1 = it glows (bright core +
+    halo in its colour)."""
+    a = int(alpha)
+    if burn > 0:
+        c.drawCircle(x, y, r * 2.6, rad(x, y, r * 2.6, [col(hexcol, int(a * 0.55 * burn)), col(hexcol, 0)]))
+    p = skia.Path(); rnd = random.Random(int(x * 7 + y * 3) % 997)
+    for i in range(14):
+        an = 2 * math.pi * i / 14; rr = r * rnd.uniform(0.9, 1.05)
+        (p.moveTo if i == 0 else p.lineTo)(x + math.cos(an) * rr, y + math.sin(an) * rr)
+    p.close()
+    base = mix_hx(hexcol, '#3a3550', 0.45)
+    c.drawPath(p, rad(x - r * 0.3, y - r * 0.35, r * 1.5, [col(mix_hx(hexcol, '#ffffff', 0.25), a), col(base, a)]))
+    for i in range(5):
+        dx, dy = rnd.uniform(-0.5, 0.5) * r, rnd.uniform(-0.5, 0.5) * r
+        c.drawCircle(x + dx, y + dy, r * 0.09, P(color=col('#ffffff', int(a * 0.35))))
+    if burn > 0:
+        c.drawCircle(x, y, r * 0.75, P(color=col(mix_hx(hexcol, '#ffffff', 0.7), int(a * burn)), blur=r * 0.25))
+    c.drawPath(p, P(color=col('#1b2a4a', int(a * 0.5)), stroke=max(2, r * 0.07)))
+
+def firework_shell(c, x, y, r, t=0.0, cut=1.0, alpha=255, cols=None):
+    """Aerial shell: round paper casing with a fuse on top; cut 0..1 opens a cut-away (right half) showing a ring of
+    coloured stars around the black-powder burst charge."""
+    a = int(alpha); cols = cols or [FW_COLS['strontium'], FW_COLS['barium'], FW_COLS['copper'], FW_COLS['sodium']]
+    c.drawCircle(x + r * 0.05, y + r * 0.08, r * 1.02, P(color=col('#0b1a3a', int(a * 0.25)), blur=r * 0.08))
+    # fuse
+    fz = skia.Path(); fz.moveTo(x, y - r); fz.cubicTo(x + r * 0.1, y - r * 1.25, x - r * 0.15, y - r * 1.35, x + r * 0.05, y - r * 1.5)
+    c.drawPath(fz, P(color=col('#6b4a2a', a), stroke=r * 0.06))
+    c.drawCircle(x, y, r, rad(x - r * 0.35, y - r * 0.4, r * 1.7, [col('#f3e2c0', a), col('#c9a46e', a)]))
+    for i in range(1, 5):   # paper wrap lines
+        yy = y - r + i * 2 * r / 5; hw = math.sqrt(max(0, r * r - (yy - y) ** 2))
+        c.drawLine(x - hw, yy, x + hw, yy, P(color=col('#a8834f', int(a * 0.35)), stroke=2.5))
+    if cut > 0:
+        c.save(); cl = skia.Path(); cl.addCircle(x, y, r * 0.93); c.clipPath(cl, doAntiAlias=True)
+        c.clipRect(skia.Rect(x + r * (1 - 2 * ease_in_out(cut)), y - r, x + r, y + r), doAntiAlias=True)
+        c.drawCircle(x, y, r, P(color=col('#2b2638', a)))
+        c.drawCircle(x, y, r * 0.42, rad(x, y, r * 0.42, [col('#4a4458', a), col('#1d1a26', a)]))
+        rnd = random.Random(3)
+        for i in range(60):
+            px, py = x + rnd.uniform(-0.35, 0.35) * r, y + rnd.uniform(-0.35, 0.35) * r
+            c.drawCircle(px, py, r * 0.018, P(color=col('#7d7790', int(a * 0.6))))
+        for ring, nn in ((0.68, 12),):
+            for i in range(nn):
+                an = 2 * math.pi * i / nn
+                star_pellet(c, x + math.cos(an) * r * ring, y + math.sin(an) * r * ring, r * 0.15, cols[i % len(cols)], alpha=a)
+        c.restore()
+        c.drawLine(x + r * (1 - 2 * ease_in_out(cut)), y - r * 0.93, x + r * (1 - 2 * ease_in_out(cut)), y + r * 0.93, P(color=col('#1b2a4a', int(a * 0.4 * (1 - cut) + a * 0.25)), stroke=3))
+    c.drawCircle(x, y, r, P(color=col('#1b2a4a', a), stroke=max(3, r * 0.03)))
+
+def energy_steps(c, x, y, w, gap, lvl=0.0, alpha=255, hexcol='#ffd23f', e_glow=0.0, levels=2, step_col='#ffffff', lw=10):
+    """Energy-level diagram: `levels` horizontal bars (bottom at y, spaced `gap` apart, width w, centred on x) and an
+    electron dot at height lvl (0 = bottom bar, 1 = next bar up ...)."""
+    a = int(alpha)
+    for i in range(levels):
+        yy = y - i * gap
+        c.drawRoundRect(skia.Rect(x - w / 2, yy - lw / 2, x + w / 2, yy + lw / 2), lw / 2, lw / 2, P(color=col(step_col, a)))
+    ey = y - lvl * gap - 34
+    electron_dot(c, x, ey, 26, alpha=a, glow=e_glow)
+    return (x, ey)
+
+def dolphin(c, x, y, s, t, alpha=255, flip=False, swim=1.0, eye=1.0, colr='#7d8fa6', belly='#e6ecf2', rot=0.0, blow=0.0):
+    """Plain bottlenose dolphin, side view facing right (flip faces left). (x, y) = body centre, length ~ 640*s.
+    eye 0..1 = how open the (visible, right-hand) eye is (0 = closed line). blow 0..1 = blowhole opens.
+    Natural small eye, no smile."""
+    a = int(alpha); c.save(); c.translate(x, y); c.rotate(rot); c.scale(-s if flip else s, s)
+    bob = math.sin(t * 2.2) * swim
+    dk = mix_hx(colr, '#1b2a4a', 0.35)
+    # tail stock + flukes (behind body)
+    c.save(); c.translate(-270, 6); c.rotate(12 * bob)
+    fl = skia.Path(); fl.moveTo(8, -6); fl.cubicTo(-30, -14, -70, -34, -104, -30); fl.cubicTo(-92, -16, -80, -6, -66, 0)
+    fl.cubicTo(-80, 8, -96, 22, -108, 34); fl.cubicTo(-70, 36, -30, 16, 8, 6); fl.close()
+    c.drawPath(fl, lin(c, (0, -34, 0, 34), [col(dk, a), col(colr, a), col(dk, a)]))
+    c.restore()
+    # flipper (far side)
+    body = skia.Path(); body.moveTo(330, 4)                      # beak tip
+    body.cubicTo(318, -6, 270, -12, 236, -16)                    # beak top
+    body.cubicTo(222, -46, 190, -70, 130, -74)                   # melon
+    body.cubicTo(30, -80, -110, -58, -200, -24)
+    body.cubicTo(-240, -10, -262, -4, -274, -3 + 6 * bob); body.lineTo(-274, 9 + 6 * bob)
+    body.cubicTo(-230, 20, -140, 52, -20, 60); body.cubicTo(110, 66, 200, 46, 246, 22)
+    body.cubicTo(282, 18, 316, 16, 330, 4); body.close()
+    c.drawPath(body, lin(c, (0, -80, 0, 66), [col(dk, a), col(colr, a), col(mix_hx(colr, belly, 0.5), a), col(belly, a)], pos=[0, 0.38, 0.62, 1]))
+    # soft cape shading
+    c.save(); c.clipPath(body, doAntiAlias=True)
+    cp = skia.Path(); cp.moveTo(230, -30); cp.cubicTo(120, -20, -40, -16, -200, -6); cp.lineTo(-200, -90); cp.lineTo(230, -90); cp.close()
+    c.drawPath(cp, P(color=col(dk, int(a * 0.35)), blur=10))
+    c.drawOval(skia.Rect(150, -60, 230, -30), P(color=col('#ffffff', int(a * 0.18)), blur=6))
+    c.restore()
+    # mouth line (neutral)
+    m = skia.Path(); m.moveTo(326, 6); m.cubicTo(300, 13, 268, 16, 238, 14)
+    c.drawPath(m, P(color=col('#24334f', int(a * 0.8)), stroke=3))
+    # dorsal fin
+    df = skia.Path(); df.moveTo(10, -74); df.cubicTo(-10, -110, -40, -140, -78, -150); df.cubicTo(-66, -120, -70, -90, -92, -64); df.close()
+    c.drawPath(df, lin(c, (0, -150, 0, -64), [col(dk, a), col(colr, a)]))
+    # pectoral flipper
+    c.save(); c.translate(150, 40); c.rotate(6 * math.sin(t * 2.2 + 1) * swim)
+    fp = skia.Path(); fp.moveTo(12, -4); fp.cubicTo(-4, 24, -34, 62, -62, 84); fp.cubicTo(-54, 52, -40, 22, -22, 0); fp.close()
+    c.drawPath(fp, lin(c, (0, -6, 0, 52), [col(colr, a), col(dk, a)]))
+    c.restore()
+    # blowhole
+    bw = 6 + 6 * blow
+    c.drawOval(skia.Rect(118 - bw, -80, 118 + bw, -72 + 2 * blow), P(color=col('#24334f', int(a * (0.55 + 0.4 * blow)))))
+    # eye
+    ex, ey = 214, -6
+    c.drawCircle(ex, ey, 10, P(color=col(mix_hx(colr, '#ffffff', 0.25), a)))
+    if eye > 0.08:
+        c.save(); c.clipRect(skia.Rect(ex - 12, ey - 8 * eye, ex + 12, ey + 8 * eye), doAntiAlias=True)
+        c.drawCircle(ex, ey, 6.5, P(color=col('#0f1830', a))); c.drawCircle(ex + 2, ey - 2, 2.0, P(color=col('#ffffff', int(a * 0.8))))
+        c.restore()
+    else:
+        lid = skia.Path(); lid.moveTo(ex - 8, ey - 1); lid.quadTo(ex, ey + 5, ex + 8, ey - 1)
+        c.drawPath(lid, P(color=col('#24334f', a), stroke=3))
+    c.drawPath(body, P(color=col('#24334f', int(a * 0.35)), stroke=3))
+    c.restore()
+
+def dolphin_hole(x, y, s, flip=False, rot=0.0):
+    lx, ly = 118 * s * (-1 if flip else 1), -80 * s
+    ca, sa = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+    return (x + lx * ca - ly * sa, y + lx * sa + ly * ca)
+
+def camel(c, x, y, s, t, walk=0.0, hump=1.0, alpha=255, flip=False, colr='#c4874a', dark='#86522a', head_dn=0.0):
+    """Plain dromedary (one hump), side view facing right. (x, y) = ground under the body centre; ~560*s long,
+    ~640*s tall. walk = gait phase speed (0 = standing), hump 0..1.2 = hump size (fat store), head_dn 0..1 lowers the
+    head (drinking). Natural eye with lashes, no expression."""
+    a = int(alpha); c.save(); c.translate(x, y); c.scale(-s if flip else s, s)
+    ph = t * 3.2 * walk
+    def leg(hx, hy, phase, far):
+        cc = mix_hx(colr, dark, 0.55 if far else 0.15)
+        sw = math.sin(phase) * 22 * min(1, walk * 3); lift = max(0, math.cos(phase)) * 16 * min(1, walk * 3)
+        kx, ky = hx + sw * 0.5, hy + 150
+        fx, fy = hx + sw, -lift
+        pth = skia.Path(); pth.moveTo(hx - 32, hy - 30); pth.lineTo(hx + 32, hy - 30); pth.cubicTo(hx + 30, hy + 60, kx + 20, ky - 40, kx + 16, ky)
+        pth.lineTo(fx + 13, fy - 14); pth.lineTo(fx - 13, fy - 14); pth.lineTo(kx - 16, ky); pth.cubicTo(kx - 22, ky - 40, hx - 34, hy + 60, hx - 32, hy - 30); pth.close()
+        c.drawPath(pth, P(color=col(cc, a)))
+        c.drawCircle(kx, ky, 18, P(color=col(mix_hx(cc, '#000000', 0.08), a)))
+        c.drawOval(skia.Rect(fx - 22, fy - 18, fx + 24, fy + 2), P(color=col(mix_hx(cc, '#000000', 0.25), a)))
+    # far legs
+    leg(-150, -330, ph + math.pi, True); leg(150, -330, ph, True)
+    # tail
+    tl = skia.Path(); tl.moveTo(-240, -420); tl.cubicTo(-270, -380, -275, -330, -262, -290)
+    c.drawPath(tl, P(color=col(dark, a), stroke=10))
+    c.drawOval(skia.Rect(-276, -300, -248, -262), P(color=col(mix_hx(dark, '#000000', 0.2), a)))
+    # body + hump
+    hh = 150 * hump
+    b = skia.Path(); b.moveTo(-250, -420)
+    b.cubicTo(-240, -470, -150, -470 - hh * 0.4, -80, -470 - hh * 0.9)
+    b.cubicTo(-30, -470 - hh * 1.08, 40, -470 - hh * 1.0, 90, -470 - hh * 0.55)
+    b.cubicTo(130, -480, 180, -470, 220, -440)
+    b.cubicTo(240, -400, 230, -350, 190, -320)
+    b.cubicTo(80, -300, -100, -300, -200, -320); b.cubicTo(-245, -335, -258, -380, -250, -420); b.close()
+    c.drawPath(b, lin(c, (0, -470 - hh, 0, -300), [col(mix_hx(colr, '#ffffff', 0.15), a), col(colr, a), col(mix_hx(colr, dark, 0.4), a)]))
+    # neck + head
+    c.save(); c.translate(200, -420); c.rotate(70 * head_dn)
+    nk = skia.Path(); nk.moveTo(-30, 30); nk.cubicTo(30, 40, 80, 10, 100, -60); nk.cubicTo(110, -120, 120, -170, 150, -200)
+    nk.lineTo(190, -170); nk.cubicTo(160, -130, 150, -60, 120, 10); nk.cubicTo(100, 60, 30, 80, -20, 70); nk.close()
+    c.drawPath(nk, lin(c, (0, -200, 0, 80), [col(colr, a), col(mix_hx(colr, dark, 0.3), a)]))
+    hd = skia.Path(); hd.moveTo(140, -210); hd.cubicTo(160, -250, 220, -250, 250, -228); hd.cubicTo(290, -214, 300, -190, 292, -176)
+    hd.cubicTo(282, -160, 240, -160, 200, -168); hd.cubicTo(180, -170, 160, -175, 150, -180); hd.close()
+    c.drawPath(hd, lin(c, (0, -250, 0, -160), [col(mix_hx(colr, '#ffffff', 0.12), a), col(colr, a)]))
+    # ear, eye, nostril, mouth
+    er = skia.Path(); er.moveTo(166, -236); er.cubicTo(160, -258, 168, -266, 180, -244); er.close(); c.drawPath(er, P(color=col(dark, a)))
+    c.drawOval(skia.Rect(204, -232, 222, -218), P(color=col('#2a1a10', a)))
+    c.drawCircle(216, -227, 2.2, P(color=col('#ffffff', int(a * 0.8))))
+    lash = skia.Path(); lash.moveTo(202, -230); lash.quadTo(212, -240, 224, -232)
+    c.drawPath(lash, P(color=col('#3a2614', a), stroke=3.5))
+    c.drawLine(278, -196, 286, -190, P(color=col('#3a2614', a), stroke=3.5))
+    c.drawLine(262, -168, 290, -172, P(color=col('#6a4424', int(a * 0.7)), stroke=3))
+    c.restore()
+    # near legs
+    leg(-170, -330, ph, False); leg(170, -330, ph + math.pi, False)
+    c.restore()
+
+def blood_cell(c, x, y, r, oval=0.0, swell=0.0, alpha=255, rot=0.0):
+    """Red blood cell seen face-on. oval 0..1 = round disc with a dimple -> camel-style oval (no dimple).
+    swell 0..1 = the cell takes up water and grows (paler, rounder)."""
+    a = int(alpha); c.save(); c.translate(x, y); c.rotate(rot)
+    sx = r * lerp(1.0, 1.3, oval) * (1 + 0.45 * swell); sy = r * lerp(1.0, 0.62, oval) * (1 + 0.45 * swell)
+    base = mix_hx('#e0314f', '#ff8fa3', 0.45 * swell)
+    c.drawOval(skia.Rect(-sx - 3, -sy + 4, sx + 3, sy + 8), P(color=col('#7a0f22', int(a * 0.3)), blur=6))
+    c.drawOval(skia.Rect(-sx, -sy, sx, sy), rad(-sx * 0.3, -sy * 0.35, max(sx, sy) * 1.5, [col(mix_hx(base, '#ffffff', 0.25), a), col(base, a), col(mix_hx(base, '#5a0716', 0.35), a)], [0, 0.55, 1]))
+    dimple = (1 - oval) * (1 - swell)
+    if dimple > 0.02:
+        c.drawOval(skia.Rect(-sx * 0.45, -sy * 0.45, sx * 0.45, sy * 0.45), rad(0, 0, sx * 0.5, [col('#8f1428', int(a * 0.55 * dimple)), col('#8f1428', 0)]))
+    c.drawOval(skia.Rect(-sx * 0.55, -sy * 0.75, sx * 0.1, -sy * 0.45), P(color=col('#ffffff', int(a * 0.35)), blur=4))
+    c.restore()
+
+def dunes(c, t=0.0, y=1250, far=True):
+    """Warm desert: pale sky + two dune layers from y downwards."""
+    sky(c, '#ffe6bf', '#fff7ea', mid='#ffd8a3')
+    if far:
+        p = skia.Path(); p.moveTo(0, y - 60); p.cubicTo(220, y - 170, 420, y - 90, 600, y - 130); p.cubicTo(800, y - 175, 950, y - 100, W, y - 120)
+        p.lineTo(W, H); p.lineTo(0, H); p.close(); c.drawPath(p, lin(c, (0, y - 175, 0, y + 100), [col('#f6dcb2'), col('#ecc794')]))
+    p = skia.Path(); p.moveTo(0, y + 40); p.cubicTo(260, y - 40, 520, y + 70, 760, y + 10); p.cubicTo(900, y - 20, 1000, y + 20, W, y + 10)
+    p.lineTo(W, H); p.lineTo(0, H); p.close(); c.drawPath(p, lin(c, (0, y - 40, 0, H), [col('#f3d6a6'), col('#e2b47c')]))
+    rl = skia.Path(); rl.moveTo(80, y + 110); rl.cubicTo(300, y + 80, 520, y + 150, 900, y + 110)
+    c.drawPath(rl, P(color=col('#f5d39f', 120), stroke=5))
+
+def glass_pane(c, x0, y0, x1, y1, alpha=255, frame=True, tint='#bfe8ff', shine=0.0):
+    """Clear window pane: faint blue-green tint, edge highlight, two diagonal glints (shine 0..1 sweeps a glint)."""
+    a = int(alpha)
+    r_ = skia.Rect(x0, y0, x1, y1)
+    c.drawRect(r_, P(color=col(tint, int(a * 0.22))))
+    c.save(); c.clipRect(r_, doAntiAlias=True)
+    for off, w_ in ((0.18, 60), (0.32, 22)):
+        gx = lerp(x0 - 300, x1 + 300, off + shine * 0.6)
+        g = skia.Path(); g.moveTo(gx, y0); g.lineTo(gx + w_, y0); g.lineTo(gx + w_ - 300, y1); g.lineTo(gx - 300, y1); g.close()
+        c.drawPath(g, P(color=col('#ffffff', int(a * 0.32))))
+    c.restore()
+    c.drawRect(r_, P(color=col('#7cc7e8', int(a * 0.8)), stroke=5))
+    if frame:
+        c.drawRect(skia.Rect(x0 - 22, y0 - 22, x1 + 22, y1 + 22), P(color=col('#ffffff', a), stroke=30))
+        c.drawRect(skia.Rect(x0 - 37, y0 - 37, x1 + 37, y1 + 37), P(color=col('#1b2a4a', a), stroke=5))
+        c.drawRect(skia.Rect(x0 - 7, y0 - 7, x1 + 7, y1 + 7), P(color=col('#1b2a4a', int(a * 0.5)), stroke=3))
+
+def sand_pile(c, x, y, w, h, alpha=255, seed=2):
+    """Heap of sand grains (opaque, scattering), base centred at (x, y)."""
+    a = int(alpha); rnd = random.Random(seed)
+    p = skia.Path(); p.moveTo(x - w / 2, y); p.cubicTo(x - w * 0.3, y - h * 0.4, x - w * 0.15, y - h, x, y - h)
+    p.cubicTo(x + w * 0.15, y - h, x + w * 0.3, y - h * 0.4, x + w / 2, y); p.close()
+    c.drawPath(p, lin(c, (0, y - h, 0, y), [col('#f6dfb0', a), col('#d9b57a', a)]))
+    c.save(); c.clipPath(p, doAntiAlias=True)
+    for i in range(int(w * h / 900)):
+        gx, gy = rnd.uniform(x - w / 2, x + w / 2), rnd.uniform(y - h, y)
+        gr = rnd.uniform(3, 7)
+        c.drawCircle(gx, gy, gr, P(color=col(rnd.choice(['#fff3d6', '#c9a062', '#e8c890', '#b98c50']), int(a * 0.8))))
+    c.restore()
+
+def wood_block(c, x, y, w, h, alpha=255):
+    """Plain wooden block (opaque), centred at (x, y), with grain lines."""
+    a = int(alpha); r_ = skia.Rect(x - w / 2, y - h / 2, x + w / 2, y + h / 2)
+    c.drawRoundRect(r_, 14, 14, lin(c, (x - w / 2, 0, x + w / 2, 0), [col('#c98b4f', a), col('#a86a35', a)], vertical=False))
+    c.save(); c.clipRect(r_, doAntiAlias=True)
+    for i in range(7):
+        gy = y - h / 2 + (i + 0.5) * h / 7
+        g = skia.Path(); g.moveTo(x - w / 2, gy)
+        g.cubicTo(x - w / 6, gy + 14 * math.sin(i), x + w / 6, gy - 14 * math.cos(i), x + w / 2, gy + 6)
+        c.drawPath(g, P(color=col('#8a5426', int(a * 0.45)), stroke=3))
+    c.restore()
+    c.drawRoundRect(r_, 14, 14, P(color=col('#1b2a4a', a), stroke=5))
