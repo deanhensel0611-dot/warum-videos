@@ -92,11 +92,15 @@ Add new ideas at the bottom. Pick only questions with a clear, well-established 
 - [x] How do dolphins sleep? (ep_087_how_do_dolphins_sleep)
 - [x] Why is glass see-through? (ep_088_why_is_glass_see_through)
 - [x] How do camels survive without water? (ep_089_how_do_camels_survive_without_water)
-- [ ] Why do we get brain freeze?
-- [ ] How do touchscreens know where you tap?
-- [ ] Why does hot air rise?
-- [ ] How do bees see flowers?
+- [x] Why do we get brain freeze? (ep_090_why_do_we_get_brain_freeze)
+- [x] How do touchscreens know where you tap? (ep_091_how_do_touchscreens_know_where_you_tap)
+- [x] Why does hot air rise? (ep_092_why_does_hot_air_rise)
+- [x] How do bees see flowers? (ep_093_how_do_bees_see_flowers)
 - [ ] Why do we have fingerprints?
 - [ ] How do glow-in-the-dark stickers glow?
 - [ ] Why is ice so slippery?
 - [ ] Why do knuckles crack?
+- [ ] Why do cats' eyes shine in the dark?
+- [ ] Why does metal rust?
+- [ ] How do wet dogs shake themselves dry?
+- [ ] Why do our ears pop on a plane?

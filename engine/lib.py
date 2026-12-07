@@ -6837,3 +6837,350 @@ def wood_block(c, x, y, w, h, alpha=255):
         c.drawPath(g, P(color=col('#8a5426', int(a * 0.45)), stroke=3))
     c.restore()
     c.drawRoundRect(r_, 14, 14, P(color=col('#1b2a4a', a), stroke=5))
+
+# ---------------- Brain freeze, touchscreens, hot air, bee vision (added for ep_090+) ----------------
+def ice_pop(c, x, y, s, rot=0.0, alpha=255, colr='#7fd6ff', bite=0.0, frost=1.0, t=0.0):
+    """Plain ice pop on a stick, (x, y) = centre of the ice, ~170*s wide, 300*s tall + stick. bite 0..1 cuts the top corner."""
+    a = int(alpha); c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s)
+    c.drawRoundRect(skia.Rect(-20, 120, 20, 300), 18, 18, lin(c, (-20, 0, 20, 0), [col('#e8c48a', a), col('#c99a5a', a)], vertical=False))
+    c.drawRoundRect(skia.Rect(-20, 120, 20, 300), 18, 18, P(color=col('#1b2a4a', a), stroke=4))
+    body = skia.Path(); body.addRoundRect(skia.Rect(-85, -170, 85, 160), 80, 80)
+    if bite > 0:
+        bp = skia.Path(); r_ = 70 * bite
+        for i in range(3): bp.addCircle(40 + i * 28 - 30, -170 + i * 10, r_ * (0.8 + 0.1 * i))
+        body = skia.Op(body, bp, skia.PathOp.kDifference_PathOp)
+    c.drawPath(body, lin(c, (-85, 0, 85, 0), [col(mix_hx(colr, '#ffffff', 0.45), a), col(colr, a), col(mix_hx(colr, '#1b2a4a', 0.2), a)], vertical=False))
+    c.save(); c.clipPath(body, doAntiAlias=True)
+    c.drawRoundRect(skia.Rect(-60, -140, -30, 110), 15, 15, P(color=col('#ffffff', int(a * 0.45))))
+    if frost > 0:
+        rnd = random.Random(7)
+        for i in range(40):
+            fx, fy = rnd.uniform(-80, 80), rnd.uniform(-165, 155)
+            c.drawCircle(fx, fy, rnd.uniform(2, 5), P(color=col('#ffffff', int(a * 0.7 * frost))))
+    c.restore()
+    c.drawPath(body, P(color=col('#1b2a4a', a), stroke=5))
+    c.restore()
+
+def cold_puffs(c, x, y, t, k=1.0, n=5, r=34, spread=110, alpha=200, seed=3):
+    """Little white cold mist puffs drifting from (x, y)."""
+    if k <= 0: return
+    rnd = random.Random(seed)
+    for i in range(n):
+        ph = (t * 0.6 + i / n) % 1
+        ang = rnd.uniform(-2.6, -0.5)
+        px = x + math.cos(ang) * spread * ph; py = y + math.sin(ang) * spread * ph
+        c.drawCircle(px, py, r * (0.5 + ph), P(color=col('#e8f7ff', int(alpha * k * (1 - ph))), blur=6))
+
+def freeze_overlay(c, x, y, s, t, cold=0.0, vessel=0.0, nerve=0.0, pain=0.0, wrong=0.0, warm=0.0, alpha=255):
+    """Draws on top of head_profile(x, y, s, inside=1): the roof of the mouth (palate), its blood vessel, the trigeminal
+    nerve from the palate to the brain, and a pain glow on the forehead. Same local coords as head_profile.
+    cold 0..1 tints the palate icy, vessel -1..1 (narrow <0, wide >0), nerve 0..1 pulse travels palate->brain (stays lit
+    at 1), pain 0..1 forehead glow, wrong 0..1 draws a pin on the forehead, warm 0..1 warms the palate back up."""
+    a = int(alpha); c.save(); c.translate(x, y); c.scale(s, s)
+    # mouth cavity + palate
+    mc = skia.Path(); mc.moveTo(272, -196); mc.cubicTo(230, -200, 150, -212, 90, -205); mc.cubicTo(70, -180, 90, -160, 130, -158); mc.cubicTo(200, -160, 250, -170, 272, -178); mc.close()
+    c.drawPath(mc, P(color=col('#b8405e', int(a * 0.85))))
+    tg = skia.Path(); tg.moveTo(258, -180); tg.cubicTo(220, -190, 150, -195, 100, -180); tg.cubicTo(110, -160, 200, -158, 258, -172); tg.close()
+    c.drawPath(tg, P(color=col('#ff8fa6', a)))
+    pal = skia.Path(); pal.moveTo(290, -205); pal.cubicTo(230, -232, 150, -238, 80, -222)
+    pc = mix_hx(mix_hx('#ff9fb4', '#8fd8ff', clamp(cold)), '#ff7a8a', clamp(warm))
+    c.drawPath(pal, P(color=col(pc, a), stroke=22))
+    if cold > 0.05:
+        c.drawPath(pal, P(color=col('#bfeaff', int(a * 0.6 * cold * (1 - clamp(warm)))), stroke=34, blur=10))
+    # vessel along the palate (sits just above it)
+    vw = 12 * (1 + 0.85 * vessel) if vessel >= 0 else 12 * (1 + 0.7 * vessel)
+    ves = skia.Path(); ves.moveTo(270, -232); ves.cubicTo(210, -256, 140, -262, 60, -246); ves.cubicTo(0, -240, -40, -300, -70, -360)
+    c.drawPath(ves, P(color=col('#d23c4a', a), stroke=max(3, vw)))
+    if vessel > 0.2:
+        c.drawPath(ves, P(color=col('#ff5c6a', int(a * 0.5 * vessel)), stroke=vw * 2.2, blur=8))
+    # trigeminal nerve: palate -> ganglion -> brain, branch to the forehead
+    nv = skia.Path(); nv.moveTo(170, -236); nv.cubicTo(150, -300, 90, -330, 40, -360); nv.cubicTo(0, -390, -30, -400, -60, -380)
+    br = skia.Path(); br.moveTo(40, -360); br.cubicTo(110, -420, 180, -460, 225, -480)
+    c.drawPath(nv, P(color=col('#ffe7a0', int(a * 0.9)), stroke=9)); c.drawPath(br, P(color=col('#ffe7a0', int(a * 0.7)), stroke=7))
+    c.drawCircle(40, -360, 16, P(color=col('#ffd23f', a)))
+    nn = clamp(nerve)
+    if nn > 0:
+        m = skia.PathMeasure(nv, False); L = m.getLength()
+        if nn >= 1:
+            c.drawPath(nv, P(color=col('#ffd23f', a), stroke=12))
+        else:
+            for k in range(3):
+                u = (nn * 1.6 + k * 0.33) % 1.0
+                pos, _ = m.getPosTan(L * u)
+                c.drawCircle(pos.x(), pos.y(), 22, rad(pos.x(), pos.y(), 22, [col('#fff6c9', a), col('#ffd23f', int(a * 0.6)), col('#ffd23f', 0)]))
+    pn = clamp(pain)
+    if pn > 0:
+        pul = 0.75 + 0.25 * math.sin(t * 9)
+        c.drawPath(br, P(color=col('#ffd23f', int(a * pn)), stroke=10))
+        c.drawCircle(225, -480, 110, rad(225, -480, 110, [col('#ff5c85', int(a * 0.85 * pn * pul)), col('#ff5c85', 0)]))
+        for i in range(8):
+            an = i * math.pi / 4 + t * 0.6
+            r0, r1 = 70 + 10 * pul, 105 + 14 * pul
+            c.drawLine(225 + math.cos(an) * r0, -480 + math.sin(an) * r0, 225 + math.cos(an) * r1, -480 + math.sin(an) * r1, P(color=col('#ff5c85', int(a * pn)), stroke=8))
+    w_ = clamp(wrong)
+    if w_ > 0:
+        c.save(); c.translate(250, -560 + 60 * (1 - ease_out(w_))); 
+        pin = skia.Path(); pin.moveTo(0, 80); pin.cubicTo(-14, 40, -40, 20, -40, -10); pin.cubicTo(-40, -60, 40, -60, 40, -10); pin.cubicTo(40, 20, 14, 40, 0, 80); pin.close()
+        c.drawPath(pin, P(color=col('#ff5c85', int(a * w_)))); c.drawPath(pin, P(color=col('#1b2a4a', int(a * w_)), stroke=5))
+        c.drawCircle(0, -12, 15, P(color=col('#ffffff', int(a * w_))))
+        c.restore()
+    c.restore()
+
+def vessel_tube(c, x0, x1, y, r, t, squeeze=0.0, flow=1.0, alpha=255, n=9):
+    """Horizontal blood vessel segment with flowing red cells. squeeze -1..1: >0 pinches the middle, <0 widens it."""
+    a = int(alpha); N = 40
+    def rr(u):
+        bump = math.exp(-((u - 0.5) / 0.22) ** 2)
+        return r * (1 - 0.6 * squeeze * bump) if squeeze >= 0 else r * (1 - 0.45 * squeeze * bump)
+    top = skia.Path(); bot = []
+    for i in range(N + 1):
+        u = i / N; xx = lerp(x0, x1, u); ry = rr(u)
+        (top.moveTo if i == 0 else top.lineTo)(xx, y - ry); bot.append((xx, y + ry))
+    for xx, yy in reversed(bot): top.lineTo(xx, yy)
+    top.close()
+    c.drawPath(top, lin(c, (0, y - r * 1.5, 0, y + r * 1.5), [col('#ffb3bf', a), col('#ff8a9c', a), col('#ffb3bf', a)]))
+    c.save(); c.clipPath(top, doAntiAlias=True)
+    rnd = random.Random(4)
+    for i in range(n):
+        u = ((i / n) + t * 0.25 * flow * (1.0 if squeeze >= 0 else 1.8)) % 1.0
+        xx = lerp(x0, x1, u); lim = rr(u) * 0.55
+        yy = y + rnd.uniform(-1, 1) * lim
+        cr = min(r * 0.32, rr(u) * 0.75)
+        c.drawOval(skia.Rect(xx - cr * 1.25, yy - cr, xx + cr * 1.25, yy + cr), P(color=col('#d8283c', a)))
+        c.drawOval(skia.Rect(xx - cr * 0.55, yy - cr * 0.4, xx + cr * 0.55, yy + cr * 0.4), P(color=col('#b51f30', a)))
+    c.restore()
+    c.drawPath(top, P(color=col('#b8404e', a), stroke=7))
+
+def touch_grid(c, x0, y0, x1, y1, t, rows=9, cols=6, alpha=255, field=1.0, touch=None, drain=0.0, scan=None, hit=0.0):
+    """Capacitive touch layer seen from the front: row (blue) and column (yellow) electrodes with a soft field glow.
+    touch=(x, y) + drain 0..1 dims the field there; scan = 0..1 sweep position (rows then columns); hit 0..1 marks the
+    crossing nearest to touch with a ring."""
+    a = int(alpha)
+    dx = (x1 - x0) / cols; dy = (y1 - y0) / rows
+    if field > 0:
+        for j in range(rows):
+            for i in range(cols):
+                cx, cy = x0 + (i + 0.5) * dx, y0 + (j + 0.5) * dy
+                k = 1.0
+                if touch is not None and drain > 0:
+                    d = math.hypot(cx - touch[0], cy - touch[1]) / max(dx, dy)
+                    k = 1 - drain * math.exp(-d * d * 0.8)
+                pul = 0.85 + 0.15 * math.sin(t * 3 + i * 0.7 + j * 0.5)
+                c.drawCircle(cx, cy, min(dx, dy) * 0.42, rad(cx, cy, min(dx, dy) * 0.42, [col('#8fe3ff', int(a * 0.55 * field * k * pul)), col('#8fe3ff', 0)]))
+    for j in range(rows):
+        yy = y0 + (j + 0.5) * dy
+        c.drawLine(x0, yy, x1, yy, P(color=col('#5fb8ff', int(a * 0.9)), stroke=6))
+    for i in range(cols):
+        xx = x0 + (i + 0.5) * dx
+        c.drawLine(xx, y0, xx, y1, P(color=col('#ffd23f', int(a * 0.9)), stroke=6))
+    if scan is not None and 0 <= scan <= 1:
+        if scan < 0.5:
+            yy = lerp(y0, y1, scan * 2)
+            c.drawRect(skia.Rect(x0, yy - 10, x1, yy + 10), P(color=col('#ffffff', int(a * 0.9)), blur=6))
+        else:
+            xx = lerp(x0, x1, (scan - 0.5) * 2)
+            c.drawRect(skia.Rect(xx - 10, y0, xx + 10, y1), P(color=col('#ffffff', int(a * 0.9)), blur=6))
+    if touch is not None and hit > 0:
+        i = int(clamp((touch[0] - x0) / dx, 0, cols - 0.01)); j = int(clamp((touch[1] - y0) / dy, 0, rows - 0.01))
+        cx, cy = x0 + (i + 0.5) * dx, y0 + (j + 0.5) * dy
+        k = ease_back(clamp(hit))
+        c.drawLine(x0, cy, x1, cy, P(color=col('#ff5c85', int(a * clamp(hit))), stroke=10))
+        c.drawLine(cx, y0, cx, y1, P(color=col('#ff5c85', int(a * clamp(hit))), stroke=10))
+        c.drawCircle(cx, cy, 46 * k, P(color=col('#ffffff', a), stroke=10))
+        c.drawCircle(cx, cy, 46 * k, P(color=col('#ff5c85', a), stroke=5))
+
+def charge_dot(c, x, y, r=13, alpha=255):
+    """Small glowing charge particle (cyan)."""
+    a = int(alpha)
+    c.drawCircle(x, y, r * 2.2, rad(x, y, r * 2.2, [col('#8fe3ff', int(a * 0.5)), col('#8fe3ff', 0)]))
+    c.drawCircle(x, y, r, P(color=col('#e8fbff', a)))
+
+def banana(c, x, y, s, rot=0.0, alpha=255):
+    """Plain banana, (x, y) = middle of the curve, ~520*s long; the tip end points down-left."""
+    a = int(alpha); c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s)
+    p = skia.Path(); p.moveTo(-250, -40); p.cubicTo(-150, 120, 150, 120, 250, -90)
+    p.cubicTo(262, -110, 250, -125, 236, -112); p.cubicTo(140, 20, -130, 40, -232, -64); p.close()
+    c.drawPath(p, lin(c, (0, -110, 0, 110), [col('#fff2a0', a), col('#ffd23f', a), col('#e0a81e', a)]))
+    hl = skia.Path(); hl.moveTo(-190, -30); hl.cubicTo(-90, 50, 90, 50, 200, -60)
+    c.drawPath(hl, P(color=col('#fff8c8', int(a * 0.7)), stroke=10))
+    c.drawPath(p, P(color=col('#8a6a1a', a), stroke=5))
+    c.drawRoundRect(skia.Rect(236, -150, 262, -100), 8, 8, P(color=col('#7a5a2a', a)))
+    c.drawCircle(-244, -52, 12, P(color=col('#4a3a1a', a)))
+    c.restore()
+
+def hot_air_balloon(c, x, y, s, t, burner=0.0, alpha=255, colr='#ff5c85', alt='#ffd23f', heat=0.0):
+    """Plain hot air balloon, (x, y) = envelope centre, ~520*s wide; basket below. burner 0..1 shows the flame,
+    heat 0..1 glows the inside warm."""
+    a = int(alpha); c.save(); c.translate(x, y); c.scale(s, s)
+    env = skia.Path(); env.moveTo(0, -300); env.cubicTo(200, -300, 270, -140, 250, -10); env.cubicTo(230, 120, 120, 200, 70, 250)
+    env.lineTo(-70, 250); env.cubicTo(-120, 200, -230, 120, -250, -10); env.cubicTo(-270, -140, -200, -300, 0, -300); env.close()
+    c.save(); c.clipPath(env, doAntiAlias=True)
+    for i in range(-4, 4):
+        st = skia.Path(); x0 = i * 70
+        st.moveTo(0, -320); st.cubicTo(x0 * 1.6, -250, x0 * 1.9 + 35, 0, (x0 + 35) * 0.3, 260); st.lineTo((x0 + 70) * 0.3, 260)
+        st.cubicTo((x0 + 70) * 1.9 - 35, 0, (x0 + 70) * 1.6, -250, 0, -320); st.close()
+        c.drawPath(st, P(color=col(colr if i % 2 == 0 else alt, a)))
+    c.drawPath(env, lin(c, (-250, 0, 250, 0), [col('#ffffff', int(a * 0.25)), col('#ffffff', 0), col('#1b2a4a', int(a * 0.25))], vertical=False))
+    if heat > 0:
+        c.drawCircle(0, 120, 260, rad(0, 160, 260, [col('#ffb347', int(a * 0.55 * heat)), col('#ffb347', 0)]))
+    c.restore()
+    c.drawPath(env, P(color=col('#1b2a4a', a), stroke=6))
+    for sx in (-60, -20, 20, 60):
+        c.drawLine(sx * 1.15, 250, sx * 0.75, 340, P(color=col('#5a4a3a', a), stroke=4))
+    if burner > 0:
+        fl = 0.8 + 0.2 * math.sin(t * 23) * math.sin(t * 7)
+        fp = skia.Path(); h_ = 90 * burner * fl
+        fp.moveTo(0, 300 - h_); fp.cubicTo(30, 300 - h_ * 0.5, 24, 300, 0, 310); fp.cubicTo(-24, 300, -30, 300 - h_ * 0.5, 0, 300 - h_); fp.close()
+        c.drawPath(fp, lin(c, (0, 300 - h_, 0, 310), [col('#fff3b0', a), col('#ffb000', a), col('#ff5c00', a)]))
+        c.drawCircle(0, 290, 60 * burner, rad(0, 290, 60 * burner, [col('#ffd23f', int(a * 0.5)), col('#ffd23f', 0)]))
+    bk = skia.Rect(-52, 340, 52, 420)
+    c.drawRoundRect(bk, 10, 10, lin(c, (0, 340, 0, 420), [col('#c98b4f', a), col('#8a5426', a)]))
+    for yy in (365, 392):
+        c.drawLine(-52, yy, 52, yy, P(color=col('#6a3a16', int(a * 0.6)), stroke=3))
+    c.drawRoundRect(bk, 10, 10, P(color=col('#1b2a4a', a), stroke=5))
+    c.restore()
+
+def candle(c, x, y, s, t, micro=0.0, alpha=255, flame=1.0):
+    """Plain candle, (x, y) = wick top. micro 0..1 morphs the flame from Earth's tall yellow teardrop to the round,
+    blue microgravity ball."""
+    a = int(alpha); c.save(); c.translate(x, y); c.scale(s, s)
+    c.drawRoundRect(skia.Rect(-60, 10, 60, 420), 16, 16, lin(c, (-60, 0, 60, 0), [col('#ffffff', a), col('#f3eadb', a), col('#d9ccb8', a)], vertical=False))
+    c.drawOval(skia.Rect(-60, -2, 60, 24), P(color=col('#fff8ea', a)))
+    c.drawRoundRect(skia.Rect(-60, 10, 60, 420), 16, 16, P(color=col('#1b2a4a', a), stroke=5))
+    c.drawLine(0, 12, 0, -14, P(color=col('#2a2a2a', a), stroke=5))
+    if flame > 0:
+        m = clamp(micro); fl = 1 + 0.05 * math.sin(t * 17) * (1 - m)
+        hgt = lerp(190, 64, m) * fl * flame; wid = lerp(46, 64, m) * flame; cy = lerp(-14, -24, m)
+        fp = skia.Path(); fp.moveTo(0, cy - hgt)
+        fp.cubicTo(wid * lerp(0.6, 1.35, m), cy - hgt * lerp(0.45, 0.95, m), wid, cy + 10, 0, cy + lerp(14, 40, m))
+        fp.cubicTo(-wid, cy + 10, -wid * lerp(0.6, 1.35, m), cy - hgt * lerp(0.45, 0.95, m), 0, cy - hgt); fp.close()
+        gc = mix_hx('#ffd23f', '#4f8dff', m)
+        c.drawCircle(0, cy - hgt * 0.45, hgt * 0.9 + 30, rad(0, cy - hgt * 0.45, hgt * 0.9 + 30, [col(gc, int(a * 0.35)), col(gc, 0)]))
+        c.drawPath(fp, lin(c, (0, cy - hgt, 0, cy + 30), [col(mix_hx('#fff6c9', '#8fc0ff', m), a), col(mix_hx('#ffb000', '#3a6dff', m), a), col(mix_hx('#ff7a00', '#2a4fd0', m), a)]))
+        ip = skia.Path(); ih = hgt * 0.45; iw = wid * 0.45
+        ip.moveTo(0, cy - ih); ip.cubicTo(iw, cy - ih * 0.4, iw, cy + 6, 0, cy + 10); ip.cubicTo(-iw, cy + 6, -iw, cy - ih * 0.4, 0, cy - ih); ip.close()
+        c.drawPath(ip, P(color=col(mix_hx('#5fa0ff', '#1b2a8a', m), int(a * 0.8))))
+    c.restore()
+
+def beach_ball(c, x, y, r, rot=0.0, alpha=255):
+    """Plain beach ball with 6 coloured panels."""
+    a = int(alpha); c.save(); c.translate(x, y); c.rotate(rot)
+    cl = ['#ff5c85', '#ffffff', '#ffd23f', '#ffffff', '#2f9bff', '#ffffff']
+    for i in range(6):
+        p = skia.Path(); p.moveTo(0, 0); p.arcTo(skia.Rect(-r, -r, r, r), i * 60, 60, False); p.close()
+        c.drawPath(p, P(color=col(cl[i], a)))
+    c.drawCircle(0, 0, r, rad(-r * 0.35, -r * 0.4, r * 1.6, [col('#ffffff', int(a * 0.35)), col('#ffffff', 0), col('#1b2a4a', int(a * 0.25))], [0, 0.5, 1]))
+    c.drawCircle(0, 0, r * 0.14, P(color=col('#ffffff', a)))
+    c.drawCircle(0, 0, r, P(color=col('#1b2a4a', a), stroke=max(3, r * 0.05)))
+    c.restore()
+
+def honeybee(c, x, y, s, t, flip=False, rot=0.0, alpha=255, fly=1.0, legs=True, bumble=False):
+    """Plain honeybee (or bumblebee with bumble=True), side view facing right (flip = left). (x, y) = thorax centre;
+    ~300*s long. Natural dark compound eye, no face. fly 0..1 blurs/beats the wings."""
+    a = int(alpha); c.save(); c.translate(x, y); c.rotate(rot); c.scale(-s if flip else s, s)
+    dark = '#2a1e14'; amber = '#e8a628' if not bumble else '#ffd23f'
+    # far wings
+    beat = math.sin(t * 70) if fly > 0 else 0.3
+    for k, off in ((0.55, -6), (1.0, 6)):
+        c.save(); c.translate(-10, -40); c.rotate(-20 + beat * 35 * fly + off)
+        w = skia.Path(); w.moveTo(0, 0); w.cubicTo(-40, -70, -150, -90, -170, -50); w.cubicTo(-150, -20, -60, -5, 0, 0); w.close()
+        c.drawPath(w, P(color=col('#e8f6ff', int(a * 0.55 * k))))
+        c.drawPath(w, P(color=col('#7aa8c8', int(a * 0.7 * k)), stroke=3))
+        c.restore()
+    # legs
+    if legs:
+        for lx, ang in ((-30, 30), (0, 10), (30, -12)):
+            lp = skia.Path(); lp.moveTo(lx, 30); lp.lineTo(lx - 20 + ang * 0.3, 85); lp.lineTo(lx - 34 + ang, 120)
+            c.drawPath(lp, P(color=col(dark, a), stroke=7))
+        if not bumble:
+            c.drawOval(skia.Rect(-58, 70, -22, 104), P(color=col('#ffb000', a)))   # pollen basket
+    # abdomen
+    ab = skia.Rect(-210, -55, -40, 65) if not bumble else skia.Rect(-200, -75, -30, 80)
+    c.save(); abp = skia.Path(); abp.addOval(ab); c.clipPath(abp, doAntiAlias=True)
+    c.drawOval(ab, lin(c, (0, ab.top(), 0, ab.bottom()), [col(mix_hx(amber, '#ffffff', 0.3), a), col(amber, a), col(mix_hx(amber, dark, 0.35), a)]))
+    for sx in ((-190, -165), (-140, -115), (-90, -68)) if not bumble else ((-170, -130), (-95, -60)):
+        c.drawRect(skia.Rect(sx[0], -90, sx[1], 90), P(color=col(dark, a)))
+    if bumble:
+        c.drawRect(skia.Rect(-230, -90, -185, 90), P(color=col('#ffffff', a)))
+    c.restore()
+    c.drawOval(ab, P(color=col(dark, a), stroke=4))
+    st = skia.Path(); st.moveTo(-206, -2); st.lineTo(-232, 8); st.lineTo(-204, 16); st.close(); c.drawPath(st, P(color=col(dark, a)))
+    # thorax (fuzzy)
+    th = skia.Rect(-55, -58, 55, 52) if not bumble else skia.Rect(-62, -70, 62, 62)
+    c.drawOval(th, rad(-10, -20, 90, [col('#d9a860' if not bumble else '#ffe066', a), col('#8a5a2a' if not bumble else '#c9a020', a)]))
+    rnd = random.Random(3)
+    for i in range(36):
+        an = rnd.uniform(0, 6.283); rr = rnd.uniform(0.8, 1.02)
+        px, py = math.cos(an) * th.width() / 2 * rr, (th.top() + th.bottom()) / 2 + math.sin(an) * th.height() / 2 * rr
+        c.drawLine(px, py, px * 1.12, py * 1.12 + 2, P(color=col('#b07a3a' if not bumble else '#e0b820', a), stroke=3))
+    if bumble:
+        c.drawRect(skia.Rect(-62, -10, 62, 20), P(color=col(dark, int(a * 0.85))))
+    c.drawOval(th, P(color=col(dark, int(a * 0.7)), stroke=3))
+    # head
+    hx = 85
+    c.drawOval(skia.Rect(hx - 40, -48, hx + 40, 40), lin(c, (0, -48, 0, 40), [col('#5a4030', a), col(dark, a)]))
+    c.drawOval(skia.Rect(hx - 22, -44, hx + 16, 22), rad(hx - 10, -24, 40, [col('#6a5a7a', a), col('#1a1424', a)]))   # compound eye
+    c.drawCircle(hx - 12, -26, 6, P(color=col('#ffffff', int(a * 0.7))))
+    for ax, k in ((hx + 14, 1.0), (hx + 4, 0.8)):
+        an = skia.Path(); an.moveTo(ax, -40); an.lineTo(ax + 22 * k, -95); an.lineTo(ax + 58 * k, -112)
+        c.drawPath(an, P(color=col(dark, a), stroke=5))
+    # near wings
+    c.save(); c.translate(-6, -46); c.rotate(-30 + beat * 40 * fly)
+    w = skia.Path(); w.moveTo(0, 0); w.cubicTo(-50, -90, -190, -110, -215, -60); w.cubicTo(-190, -25, -80, -5, 0, 0); w.close()
+    c.drawPath(w, P(color=col('#f2fbff', int(a * 0.65))))
+    c.drawPath(w, P(color=col('#7aa8c8', a), stroke=3))
+    vn = skia.Path(); vn.moveTo(-5, -4); vn.cubicTo(-70, -40, -140, -60, -200, -62); c.drawPath(vn, P(color=col('#7aa8c8', int(a * 0.6)), stroke=2))
+    c.restore()
+    c.restore()
+
+def uv_flower(c, x, y, s, t, uv=0.0, petal='#ffd23f', n=14, alpha=255, stem=True, guides=0.0, centre='#8a5a2a', sway=1.0, rot=0.0):
+    """Plain daisy-type flower seen from the front. uv 0..1 switches to 'bee view': the inner half of every petal turns
+    into a dark UV bullseye (false colour violet), outer tips pale. guides 0..1 adds nectar-guide lines on the petals."""
+    a = int(alpha); sw = math.sin(t * 1.4 + x * 0.01) * 3 * sway
+    if stem:
+        st = skia.Path(); st.moveTo(x, y); st.cubicTo(x + sw * 3, y + 200 * s, x - 10 * s, y + 380 * s, x, y + 560 * s)
+        c.drawPath(st, P(color=col('#3fae4a', a), stroke=16 * s))
+        lf = skia.Path(); lf.moveTo(x, y + 330 * s); lf.cubicTo(x + 80 * s, y + 250 * s, x + 170 * s, y + 280 * s, x + 180 * s, y + 300 * s); lf.cubicTo(x + 120 * s, y + 350 * s, x + 50 * s, y + 360 * s, x, y + 330 * s); lf.close()
+        c.drawPath(lf, P(color=col('#4cc35a', a)))
+    c.save(); c.translate(x, y); c.rotate(sw + rot); c.scale(s, s)
+    u = clamp(uv)
+    tipc = mix_hx(petal, '#f4ecff', u * 0.85)
+    basec = mix_hx(petal, '#3a1f6a', u)
+    for i in range(n):
+        c.save(); c.rotate(i * 360 / n)
+        pp = skia.Path(); pp.moveTo(0, -40); pp.cubicTo(36, -80, 34, -210, 0, -230); pp.cubicTo(-34, -210, -36, -80, 0, -40); pp.close()
+        c.drawPath(pp, lin(c, (0, -230, 0, -40), [col(tipc, a), col(mix_hx(tipc, basec, 0.5 if u > 0 else 0.2), a), col(basec, a)], pos=[0, 0.42 + 0.0 * u, 0.6]))
+        if guides > 0:
+            for gx in (-8, 8):
+                gl = skia.Path(); gl.moveTo(gx * 0.4, -50); gl.lineTo(gx, -150)
+                c.drawPath(gl, P(color=col(mix_hx('#c05a00', '#1a0a3a', u), int(a * guides * 0.8)), stroke=4))
+        c.drawPath(pp, P(color=col(mix_hx('#c08a00', '#2a1050', u), int(a * 0.5)), stroke=2.5))
+        c.restore()
+    cc = mix_hx(centre, '#1a0a30', u * 0.7)
+    c.drawCircle(0, 0, 62, rad(-16, -18, 80, [col(mix_hx(cc, '#ffffff', 0.25), a), col(cc, a)]))
+    rnd = random.Random(2)
+    for i in range(40):
+        an = i * 2.39996; rr = 8 * math.sqrt(i)
+        c.drawCircle(math.cos(an) * rr, math.sin(an) * rr, 4.5, P(color=col(mix_hx(cc, '#000000', 0.3), a)))
+    c.restore()
+
+def bee_eye(c, x, y, rx, ry, alpha=255, t=0.0, glint=1.0):
+    """Close-up of a compound eye: an oval packed with small hexagonal facets."""
+    a = int(alpha); ov = skia.Path(); ov.addOval(skia.Rect(x - rx, y - ry, x + rx, y + ry))
+    c.drawPath(ov, rad(x - rx * 0.3, y - ry * 0.3, max(rx, ry) * 1.3, [col('#7a6a9a', a), col('#2a2040', a)]))
+    c.save(); c.clipPath(ov, doAntiAlias=True)
+    r = 22; w = math.sqrt(3) * r
+    j = 0; yy = y - ry - r
+    while yy < y + ry + r:
+        xx = x - rx - w + (w / 2 if j % 2 else 0)
+        while xx < x + rx + w:
+            d = ((xx - x) / rx) ** 2 + ((yy - y) / ry) ** 2
+            sh = int(a * (0.25 + 0.5 * (1 - min(1, d))))
+            c.drawPath(hexagon_path(xx, yy, r * 0.9), P(color=col('#b8a8e0', sh)))
+            c.drawPath(hexagon_path(xx, yy, r * 0.9), P(color=col('#1a1430', a), stroke=2.5))
+            xx += w
+        yy += r * 1.5; j += 1
+    if glint > 0:
+        c.drawOval(skia.Rect(x - rx * 0.55, y - ry * 0.7, x - rx * 0.05, y - ry * 0.35), P(color=col('#ffffff', int(a * 0.35 * glint)), blur=6))
+    c.restore()
+    c.drawPath(ov, P(color=col('#1b2a4a', a), stroke=6))
