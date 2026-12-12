@@ -3,6 +3,13 @@
 Animated 60–75 s vertical explainer shorts: **science explained simply, for a general audience (curious adults and teens; families welcome)** – NOT kid-directed (since 2026-11-18, Dean's decision; episodes 1–13 were the old kids format). In **English**, for **TikTok and YouTube Shorts only** (Instagram is not used).
 Owner: Dean. He talks German – write all chat messages to him in **German**, the videos themselves in **English**.
 
+## Look v2 (since 2026-12-13 – Dean was not satisfied with the graphics)
+- **All new episodes use look v2.** Read `skills/shorts-style/SKILL.md` before writing; it overrides the older visual rules below and in style_guide.md (white/diagram backgrounds, big top captions, stage zone, slow camera only, review.py).
+- Unchanged: facts check, voice, sfx, no music, 4 videos/day, posting, 1440x2560 60 fps CRF 16.
+- Each episode: own shot list (~30 shots), drawn assets per topic with `engine/look.py`; put reusable assets (hand, joint, ...) into look.py. Render takes ~20 min per episode (estimate), so render in the background while writing the next one.
+- Gate before posting: preview stills checked + `engine/motion.py` targets met. If a v2 episode cannot reach good quality, post fewer videos rather than weak ones and say so.
+- A separate daily scheduled task "Little Why Lab Stil-Recherche" (1 h) studies niche videos and improves the skill.
+
 ## Daily run (what a scheduled run does)
 0. **Style analysis first** (see "Daily style analysis" below), then read `style_guide.md` and apply it to today's episodes.
 1. `bash setup.sh` (installs skia-python, kokoro-onnx, downloads the voice model into /tmp/kokoro).

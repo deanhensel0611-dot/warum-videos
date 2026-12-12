@@ -105,6 +105,9 @@ Insights from fewer than 5 videos per feature are marked "uncertain". Separate s
 - 2026-11-18: Experiment E1 (cold open + voice at 0.1 s) started on ep_017–019. First episodes in the new general-audience look (faces=False, no kid character). New lib props: airplane, airfoil + streamlines, arrow, label_pill, water_body, tank, steel_block/bowl, ship (cargo/carrier, load-line marks), grass_field.
 - 2026-11-17: Guide created. General-audience format (no faces), word-by-word captions, 4 transition types, signature sounds ding/chime, ambience beds, −14 LUFS.
 
+## Look v2 (2026-12-13)
+Visual rules now live in `skills/shorts-style/SKILL.md`; where they differ from the rules above, the skill wins.
+
 ## Daily reports
 (newest on top, max. 10 lines each)
 
