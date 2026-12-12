@@ -7184,3 +7184,292 @@ def bee_eye(c, x, y, rx, ry, alpha=255, t=0.0, glint=1.0):
         c.drawOval(skia.Rect(x - rx * 0.55, y - ry * 0.7, x - rx * 0.05, y - ry * 0.35), P(color=col('#ffffff', int(a * 0.35 * glint)), blur=6))
     c.restore()
     c.drawPath(ov, P(color=col('#1b2a4a', a), stroke=6))
+
+
+# ---------------- Fingerprints, glow, ice, joints (added for ep_094-097) ----------------
+def _finger_path():
+    p = skia.Path()
+    p.moveTo(-165, 560)
+    p.cubicTo(-190, 330, -215, 120, -205, -30)
+    p.cubicTo(-192, -205, -105, -290, 0, -290)
+    p.cubicTo(105, -290, 192, -205, 205, -30)
+    p.cubicTo(215, 120, 190, 330, 165, 560)
+    p.close()
+    return p
+
+def _whorl_lines(variant=0):
+    """Ridge polylines of one fingerprint in finger-local coordinates (whorl + outer arches)."""
+    rnd = random.Random(100 + variant)
+    ph = [rnd.uniform(0, 6.28) for _ in range(4)]
+    cx, cy = rnd.uniform(-18, 18), rnd.uniform(-30, 5)
+    lines = []
+    tilt = rnd.uniform(-0.25, 0.25)
+    for i in range(1, 15):
+        r = 15 * i + 2
+        pts = []
+        gap = rnd.uniform(0, 6.28) if i > 2 else None
+        for j in range(97):
+            a = j / 96 * 2 * math.pi
+            wob = 1 + 0.055 * math.sin(a * 2 + ph[0] + i * (0.33 + 0.07 * variant)) + 0.035 * math.sin(a * 3 + ph[1] - i * 0.21)
+            x = math.cos(a) * r * wob * 0.92; y = math.sin(a) * r * wob * 1.14
+            x, y = x * math.cos(tilt) - y * math.sin(tilt), x * math.sin(tilt) + y * math.cos(tilt)
+            if gap is not None and abs(((a - gap + math.pi) % (2 * math.pi)) - math.pi) < 9 / r:
+                if len(pts) > 1: lines.append(pts)
+                pts = []; continue
+            pts.append((cx + x, cy + y))
+        if len(pts) > 1: lines.append(pts)
+    return lines
+
+def print_finger(c, x, y, s, variant=0, ridges=1.0, seeds_k=None, alpha=255, skin='#f2c9a6', ridge='#a8664a', rot=0.0):
+    """Big plain fingertip (pad towards viewer, pointing up), local origin = centre of the print, ~410*s wide.
+    ridges 0..1 fades the print in; seeds_k (0..1) instead grows it in waves from three starting points
+    (pad centre, tip, lower crease)."""
+    a = int(alpha); c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s)
+    fp = _finger_path()
+    c.save(); c.translate(0, 14); c.drawPath(fp, P(color=col('#0b1a3a', int(a * 0.16)), blur=16)); c.restore()
+    c.drawPath(fp, lin(c, (-210, 0, 210, 0), [col(mix_hx(skin, '#c98a6a', 0.35), a), col(mix_hx(skin, '#ffffff', 0.22), a), col(mix_hx(skin, '#c98a6a', 0.4), a)], vertical=False))
+    c.save(); c.clipPath(fp, doAntiAlias=True)
+    c.drawOval(skia.Rect(-150, -240, 150, 190), rad(-30, -70, 230, [col('#ffffff', int(a * 0.22)), col('#ffffff', 0)]))
+    for yy in (330, 356):
+        c.drawArc(skia.Rect(-200, yy - 24, 200, yy + 24), 15, 150, False, P(color=col('#b07858', int(a * 0.55)), stroke=7))
+    def draw_lines(al):
+        for ln in _whorl_lines(variant):
+            pth = skia.Path(); pth.moveTo(*ln[0])
+            for q in ln[1:]: pth.lineTo(*q)
+            c.drawPath(pth, P(color=col(ridge, int(a * al)), stroke=6.0))
+    if seeds_k is not None:
+        clip = skia.Path()
+        for (sx, sy, delay) in ((0, -10, 0.0), (0, -285, 0.12), (0, 240, 0.22)):
+            rr = max(0.0, seeds_k - delay) * 420
+            if rr > 1: clip.addCircle(sx, sy, rr)
+        if not clip.isEmpty():
+            c.save(); c.clipPath(clip, doAntiAlias=True); draw_lines(0.92); c.restore()
+        if 0 < seeds_k < 1:
+            for (sx, sy, delay) in ((0, -10, 0.0), (0, -285, 0.12), (0, 240, 0.22)):
+                rr = max(0.0, seeds_k - delay) * 420
+                if rr > 1:
+                    c.drawCircle(sx, sy, rr, P(color=col('#ffd23f', int(a * 0.85 * (1 - seeds_k))), stroke=10))
+                c.drawCircle(sx, sy, 16, P(color=col('#ff5c85', int(a * (1 - 0.6 * seeds_k)))))
+    elif ridges > 0:
+        draw_lines(0.92 * clamp(ridges))
+    c.restore()
+    c.drawPath(fp, P(color=col('#b9805e', a), stroke=5))
+    c.restore()
+
+def skin_profile(c, x0, x1, y_tip, t=0.0, n=7, shift=0.0, alpha=255, skin='#f2c9a6', height=260, amp=62):
+    """Fingertip skin seen from the side, ridges pointing DOWN, ridge tips at y_tip."""
+    a = int(alpha); w_ = (x1 - x0) / n
+    p = skia.Path(); p.moveTo(x0, y_tip - height)
+    p.lineTo(x0, y_tip - amp)
+    for i in range(n):
+        xa = x0 + i * w_
+        p.cubicTo(xa + w_ * 0.12, y_tip - amp * 0.9, xa + w_ * 0.2, y_tip, xa + w_ * 0.5, y_tip)
+        p.cubicTo(xa + w_ * 0.8, y_tip, xa + w_ * 0.88, y_tip - amp * 0.9, xa + w_, y_tip - amp)
+    p.lineTo(x1, y_tip - height); p.close()
+    c.save(); c.translate(shift, 0)
+    c.drawPath(p, lin(c, (0, y_tip - height, 0, y_tip), [col(mix_hx(skin, '#ffffff', 0.15), a), col(skin, a), col(mix_hx(skin, '#c98a6a', 0.4), a)]))
+    c.drawPath(p, P(color=col('#b9805e', a), stroke=6))
+    c.restore()
+
+def koala(c, x, y, s, t=0.0, alpha=255):
+    """Plain koala sitting, front view, natural small eyes, no smile. (x, y) = head centre, ~380*s wide."""
+    a = int(alpha); c.save(); c.translate(x, y); c.scale(s, s)
+    g0, g1, g2 = '#aab4bd', '#8b959f', '#dfe5ea'
+    # body and arms
+    c.drawOval(skia.Rect(-140, 70, 140, 390), lin(c, (0, 70, 0, 390), [col(g0, a), col(g1, a)]))
+    c.drawOval(skia.Rect(-80, 140, 80, 350), P(color=col(g2, int(a * 0.85))))
+    for sx in (-1, 1):
+        arm = skia.Path(); arm.moveTo(sx * 118, 150); arm.cubicTo(sx * 190, 220, sx * 150, 300, sx * 55, 290)
+        c.drawPath(arm, P(color=col(g1, a), stroke=62))
+        for k in range(3):
+            c.drawCircle(sx * (48 - 4 * k), 272 + 18 * k, 9, P(color=col('#3b4250', a)))
+        c.drawOval(skia.Rect(sx * 85 - 52, 345, sx * 85 + 52, 405), P(color=col(g1, a)))
+    # ears
+    tw = math.sin(t * 2.2) * 3
+    for sx in (-1, 1):
+        ex, ey = sx * 150, -80 + (tw if sx > 0 else 0)
+        for k in range(16):
+            an = k / 16 * 6.283
+            c.drawCircle(ex + math.cos(an) * 78, ey + math.sin(an) * 78, 20, P(color=col(g0, a)))
+        c.drawCircle(ex, ey, 82, P(color=col(g0, a)))
+        c.drawCircle(ex, ey, 48, P(color=col('#e8d9dc', a)))
+    c.drawOval(skia.Rect(-145, -125, 145, 130), rad(-40, -60, 250, [col('#bcc5cd', a), col(g1, a)]))
+    for sx in (-1, 1):
+        c.drawCircle(sx * 68, -12, 17, P(color=col('#20242c', a)))
+        c.drawCircle(sx * 68 - 5, -18, 5, P(color=col('#ffffff', a)))
+    c.drawOval(skia.Rect(-42, -14, 42, 90), lin(c, (-40, 0, 40, 0), [col('#2b2f38', a), col('#545b68', a), col('#2b2f38', a)], vertical=False))
+    c.drawOval(skia.Rect(-20, -2, 8, 22), P(color=col('#ffffff', int(a * 0.25))))
+    c.drawArc(skia.Rect(-26, 88, 26, 112), 20, 140, False, P(color=col('#4a5160', a), stroke=5))
+    c.restore()
+
+def glow_star(c, x, y, r, glow=1.0, t=0.0, alpha=255, rot=0.0, body='#e9f7d0', hue='#9dff6a'):
+    """Glow-in-the-dark star sticker. glow 0..1 = how much light it gives off."""
+    if r < 2: return
+    a = int(alpha)
+    if glow > 0.01:
+        c.drawCircle(x, y, r * 2.3, rad(x, y, r * 2.3, [col(hue, int(a * 0.55 * glow)), col(hue, 0)]))
+    c.save(); c.translate(x, y); c.rotate(rot)
+    p = skia.Path()
+    for k in range(10):
+        an = -math.pi / 2 + k * math.pi / 5; rr = r if k % 2 == 0 else r * 0.5
+        pt = (math.cos(an) * rr, math.sin(an) * rr)
+        (p.moveTo if k == 0 else p.lineTo)(*pt)
+    p.close()
+    fill = mix_hx(body, hue, clamp(glow))
+    pp = P(color=col(fill, a)); pp.setPathEffect(skia.CornerPathEffect.Make(r * 0.12))
+    c.drawPath(p, pp)
+    ps = P(color=col(mix_hx(fill, '#1b2a4a', 0.35), a), stroke=max(3, r * 0.04)); ps.setPathEffect(skia.CornerPathEffect.Make(r * 0.12))
+    c.drawPath(p, ps)
+    c.drawCircle(-r * 0.18, -r * 0.18, r * 0.14, P(color=col('#ffffff', int(a * 0.5))))
+    c.restore()
+
+def phosphor_crystal(c, x, y, r, glow=0.0, rot=0.0, alpha=255):
+    """Faceted crystal grain (strontium aluminate phosphor)."""
+    a = int(alpha)
+    if glow > 0.01: c.drawCircle(x, y, r * 2.0, rad(x, y, r * 2.0, [col('#9dff6a', int(a * 0.6 * glow)), col('#9dff6a', 0)]))
+    c.save(); c.translate(x, y); c.rotate(rot)
+    pts = [(0, -r), (r * 0.85, -r * 0.45), (r * 0.85, r * 0.45), (0, r), (-r * 0.85, r * 0.45), (-r * 0.85, -r * 0.45)]
+    cols = ['#e6fbe0', '#b9e6c4', '#8fc9a8', '#a9dcb8', '#d2f3d4', '#f4fff0']
+    for i in range(6):
+        f = skia.Path(); f.moveTo(0, 0); f.lineTo(*pts[i]); f.lineTo(*pts[(i + 1) % 6]); f.close()
+        c.drawPath(f, P(color=col(mix_hx(cols[i], '#9dff6a', 0.5 * clamp(glow)), a)))
+    o = skia.Path(); o.moveTo(*pts[0])
+    for q in pts[1:]: o.lineTo(*q)
+    o.close(); c.drawPath(o, P(color=col('#3f7a5c', a), stroke=4))
+    c.restore()
+
+def leaky_bucket(c, x, y, s, t=0.0, level=0.8, alpha=255):
+    """Bucket with a small hole: glowing water drips out. (x, y) = bucket centre."""
+    a = int(alpha); c.save(); c.translate(x, y); c.scale(s, s)
+    body = skia.Path(); body.moveTo(-170, -180); body.lineTo(-125, 180); body.lineTo(125, 180); body.lineTo(170, -180); body.close()
+    c.drawPath(body, P(color=col('#3b4a70', a)))
+    c.save(); c.clipPath(body, doAntiAlias=True)
+    wy = 180 - 340 * clamp(level)
+    c.drawRect(skia.Rect(-180, wy, 180, 180), lin(c, (0, wy, 0, 180), [col('#c9ff9a', a), col('#63c94a', a)]))
+    c.restore()
+    c.drawPath(body, P(color=col('#dfe7f5', a), stroke=10))
+    c.drawOval(skia.Rect(-170, -205, 170, -155), P(color=col('#dfe7f5', a), stroke=10))
+    c.drawArc(skia.Rect(-170, -300, 170, -60), 180, 180, False, P(color=col('#8d9ab8', a), stroke=9))
+    c.drawCircle(118, 130, 13, P(color=col('#1b2a4a', a)))
+    stream = skia.Path(); stream.moveTo(122, 132); stream.quadTo(175, 140, 190, 215)
+    c.drawPath(stream, P(color=col('#b6ff7a', int(a * 0.9)), stroke=11))
+    for i in range(3):
+        u = (t * 1.4 + i / 3) % 1
+        c.drawCircle(192 + 8 * u, 230 + 170 * u * u, 10 * (1 - 0.4 * u), P(color=col('#b6ff7a', int(a * (1 - u * 0.5)))))
+    c.restore()
+
+def figure_skate(c, x, y, s, alpha=255, rot=0.0):
+    """Plain white skate boot with steel blade; (x, y) = bottom centre of the blade."""
+    a = int(alpha); c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s)
+    boot = skia.Path(); boot.moveTo(-150, -70); boot.lineTo(-158, -300); boot.quadTo(-150, -325, -115, -322); boot.lineTo(-25, -318)
+    boot.quadTo(-8, -316, -6, -290); boot.cubicTo(0, -200, 60, -170, 130, -155); boot.cubicTo(195, -140, 205, -100, 192, -70); boot.close()
+    c.drawPath(boot, lin(c, (0, -320, 0, -70), [col('#ffffff', a), col('#dbe3f0', a)]))
+    c.drawPath(boot, P(color=col('#1b2a4a', a), stroke=7))
+    c.drawRoundRect(skia.Rect(-155, -80, 195, -56), 10, 10, P(color=col('#1b2a4a', a)))
+    for i in range(4):
+        yy = -285 + i * 38; xx = -18 + i * 16
+        c.drawLine(xx - 50, yy + 6, xx + 2, yy - 6, P(color=col('#ff5c85', a), stroke=9))
+    for px in (-110, 120):
+        c.drawRect(skia.Rect(px - 14, -58, px + 14, -26), P(color=col('#8d9ab8', a)))
+    blade = skia.Path(); blade.moveTo(-190, -30); blade.lineTo(170, -30); blade.cubicTo(240, -30, 240, -80, 215, -92)
+    blade.cubicTo(262, -62, 250, 0, 180, 0); blade.lineTo(-175, 0); blade.quadTo(-195, -4, -190, -30); blade.close()
+    c.drawPath(blade, lin(c, (0, -34, 0, 0), [col('#f4f7fc', a), col('#8d9ab8', a)]))
+    c.drawPath(blade, P(color=col('#5b6682', a), stroke=4))
+    c.restore()
+
+def ice_surface(c, y_top, t, loose=1.0, x0=0, x1=W, rows=6, r=30, alpha=255):
+    """Molecular view of an ice surface: ordered lattice below, loosely held rolling molecules on top."""
+    a = int(alpha); dx = r * 3.1; dy = r * 2.7
+    c.drawRect(skia.Rect(x0, y_top + dy * 0.6, x1, y_top + dy * (rows + 1.2)), lin(c, (0, y_top, 0, y_top + dy * rows), [col('#bfe6ff', int(a * 0.7)), col('#6fb4ea', int(a * 0.9))]))
+    n = int((x1 - x0) / dx) + 2
+    for row in range(rows, 0, -1):
+        for i in range(n):
+            x = x0 + i * dx + (dx / 2 if row % 2 else 0); y = y_top + row * dy
+            jit = 2.0 * math.sin(t * 7 + i * 1.3 + row * 2.1)
+            for (qx, qy) in ((dx * 0.5, dy * 0.0), (dx * 0.25, -dy * 0.5)):
+                c.drawLine(x, y, x + qx, y + qy, P(color=col('#ffffff', int(a * 0.55)), stroke=6))
+            mini_h2o(c, x + jit, y, r, rot=(row % 2) * 180, alpha=a)
+    rnd = random.Random(5)
+    for i in range(n):
+        x = x0 + i * dx + 20; base = y_top - r * 0.4
+        ph = rnd.uniform(0, 6.28)
+        ox = loose * (26 * math.sin(t * 2.3 + ph)); oy = loose * (16 * math.sin(t * 3.1 + ph * 2) - rnd.uniform(0, 26))
+        mini_h2o(c, x + ox, base + oy, r, rot=loose * (t * 140 + ph * 57) % 360, alpha=a)
+
+def joint_section(c, x, y, s, gap=0.0, bubble=0.0, t=0.0, alpha=255, mono=False):
+    """Knuckle joint cut open (infographic): two bone ends inside a capsule filled with fluid.
+    gap 0..1 pulls the bones apart, bubble 0..1 grows the gas cavity. mono=True draws an MRI-like grey version."""
+    a = int(alpha); c.save(); c.translate(x, y); c.scale(s, s)
+    d = 24 + 62 * clamp(gap)
+    cap_c = '#8a93a6' if mono else '#ff8fab'
+    flu = ['#3a4254', '#2b3140'] if mono else ['#ffe79a', '#ffd23f']
+    bone = ['#d4d9e2', '#a7aebb'] if mono else ['#fffaf0', '#eadfc6']
+    edge = '#6c7484' if mono else '#b59f78'
+    w = 195 - 30 * clamp(gap)
+    cap = skia.Path(); cap.addRoundRect(skia.Rect(-w, -160 - d * 0.3, w, 160 + d * 0.3), 150, 130)
+    c.drawPath(cap, rad(0, 0, 220, [col(flu[0], a), col(flu[1], a)]))
+    c.drawPath(cap, P(color=col(cap_c, a), stroke=22))
+    for sgn in (-1, 1):
+        b = skia.Path()
+        yb = sgn * d
+        b.moveTo(-85, sgn * 470)
+        b.cubicTo(-80, sgn * 260, -85, yb + sgn * 140, -135, yb + sgn * 90)
+        b.cubicTo(-175, yb + sgn * 45, -140, yb, -80, yb)
+        b.quadTo(0, yb + sgn * 36 * (1 if sgn < 0 else -0.35), 80, yb)
+        b.cubicTo(140, yb, 175, yb + sgn * 45, 135, yb + sgn * 90)
+        b.cubicTo(85, yb + sgn * 140, 80, sgn * 260, 85, sgn * 470)
+        b.close()
+        c.drawPath(b, lin(c, (-170, 0, 170, 0), [col(bone[1], a), col(bone[0], a), col(bone[1], a)], vertical=False))
+        c.drawPath(b, P(color=col(edge, a), stroke=6))
+        rim = skia.Path(); rim.moveTo(-110, yb + sgn * 12); rim.quadTo(0, yb - sgn * 12, 110, yb + sgn * 12)
+        c.drawPath(rim, P(color=col('#c3c9d6' if mono else '#8fd0ff', a), stroke=18))
+    if bubble > 0:
+        k = clamp(bubble)
+        rx, ry = 70 * k, 46 * k * (0.5 + 0.5 * clamp(gap) + 0.3)
+        o = skia.Rect(-rx, -ry, rx, ry)
+        c.drawOval(o, rad(0, 0, max(rx, 1), [col('#0c0f16' if mono else '#ffffff', a), col('#1a1f2b' if mono else '#fff6cf', a)]))
+        c.drawOval(o, P(color=col('#ffffff' if mono else '#2f9bff', a), stroke=7))
+        if not mono: c.drawOval(skia.Rect(-rx * 0.55, -ry * 0.6, -rx * 0.15, -ry * 0.2), P(color=col('#9fd6ff', a)))
+    if not mono:
+        rnd = random.Random(3)
+        for i in range(16):
+            px = rnd.uniform(-150, 150); py = rnd.uniform(-22, 22) + 4 * math.sin(t * 2 + i)
+            if abs(px) < 80 * bubble: continue
+            c.drawCircle(px, py, rnd.uniform(5, 9), P(color=col('#ffffff', int(a * 0.85))))
+    c.restore()
+
+def plain_hand(c, x, y, s, flip=False, alpha=255, skin='#f2c9a6', crack=0.0, t=0.0):
+    """Plain open hand, back view, fingers up; (x, y) = palm centre. flip=True mirrors (thumb on the other side).
+    crack 0..1 shows little impact ticks at the knuckles."""
+    a = int(alpha); c.save(); c.translate(x, y); c.scale(-s if flip else s, s)
+    edge = '#b9805e'
+    fingers = [(-96, -48, -6, 172), (-32, -68, -2, 207), (34, -66, 2, 196), (96, -40, 7, 150)]
+    def shapes(grow):
+        for fx, fy, ang, ln in fingers:
+            c.save(); c.translate(fx, fy); c.rotate(ang)
+            yield skia.Rect(-31 - grow, -ln - grow, 31 + grow, 40 + grow), 31 + grow
+            c.restore()
+        c.save(); c.translate(-100, 70); c.rotate(-48)
+        yield skia.Rect(-36 - grow, -140 - grow, 36 + grow, 40 + grow), 36 + grow
+        c.restore()
+    for r_, rr in shapes(5): c.drawRoundRect(r_, rr, rr, P(color=col(edge, a)))
+    c.drawRoundRect(skia.Rect(-133, -61, 133, 165), 75, 75, P(color=col(edge, a)))
+    c.drawRect(skia.Rect(-87, 100, 87, 300), P(color=col(edge, a)))
+    for r_, rr in shapes(0): c.drawRoundRect(r_, rr, rr, P(color=col(skin, a)))
+    c.drawRoundRect(skia.Rect(-128, -56, 128, 160), 70, 70, P(color=col(skin, a)))
+    c.drawRect(skia.Rect(-82, 100, 82, 300), P(color=col(skin, a)))
+    c.drawRoundRect(skia.Rect(-92, 262, 92, 330), 22, 22, P(color=col('#2f9bff', a)))
+    for fx, fy, ang, ln in fingers:
+        c.drawArc(skia.Rect(fx - 22, fy - 16, fx + 22, fy + 16), 200, 140, False, P(color=col(edge, int(a * 0.8)), stroke=5))
+        if crack > 0:
+            for k in (-1, 0, 1):
+                an = -math.pi / 2 + k * 0.7
+                c.drawLine(fx + math.cos(an) * 30, fy + math.sin(an) * 30, fx + math.cos(an) * (30 + 26 * crack), fy + math.sin(an) * (30 + 26 * crack), P(color=col('#ff5c85', int(a * crack)), stroke=8))
+    c.restore()
+
+def stage_pill(c, text, t, start, end=None, x=540, y=690, size=50, fill='#1b2a4a', hi='#ff5c85'):
+    """label_pill that pops in at `start` and fades out at `end` (on-stage annotation)."""
+    if t < start: return
+    k = ease_back(prog(t, start, 0.4))
+    if end is not None: k *= 1 - prog(t, end - 0.25, 0.25)
+    label_pill(c, text, x, y, size=size, k=k, fill=fill, hi=hi)

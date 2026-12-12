@@ -96,11 +96,15 @@ Add new ideas at the bottom. Pick only questions with a clear, well-established 
 - [x] How do touchscreens know where you tap? (ep_091_how_do_touchscreens_know_where_you_tap)
 - [x] Why does hot air rise? (ep_092_why_does_hot_air_rise)
 - [x] How do bees see flowers? (ep_093_how_do_bees_see_flowers)
-- [ ] Why do we have fingerprints?
-- [ ] How do glow-in-the-dark stickers glow?
-- [ ] Why is ice so slippery?
-- [ ] Why do knuckles crack?
+- [x] Why do we have fingerprints? (ep_094_why_do_we_have_fingerprints)
+- [x] How do glow-in-the-dark stickers glow? (ep_095_how_do_glow_in_the_dark_stickers_glow)
+- [x] Why is ice so slippery? (ep_096_why_is_ice_so_slippery)
+- [x] Why do knuckles crack? (ep_097_why_do_knuckles_crack)
 - [ ] Why do cats' eyes shine in the dark?
 - [ ] Why does metal rust?
 - [ ] How do wet dogs shake themselves dry?
 - [ ] Why do our ears pop on a plane?
+- [ ] Why does your voice sound strange in recordings?
+- [ ] Why does your stomach growl?
+- [ ] Why do we get dizzy after spinning?
+- [ ] Why does your foot fall asleep?

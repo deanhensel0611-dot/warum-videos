@@ -80,3 +80,12 @@ Runs in every daily run without asking Dean. Needs his Mac on with the Claude de
 - Metricool: posts on 11-29/30 failed with "account limit" (free plan = 20 published posts per calendar month, month boundary in Europe/Madrid time). Treat the limit as unverified until a real createScheduledPost returns the error – don't skip Plan B on the assumption alone.
 - Renders: ~11 min per 63 s episode on 2 cores; run them one after another (a queue script that waits for `engine/run.py .* render` to finish); `pgrep -f` loops that match their own command line never end.
 - ep_082–093 are finished but not on YouTube yet (as of 2026-12-07); schedule them first (oldest first) before new episodes if the slots allow.
+
+## Erfahrungen (2026-12-12)
+- TikTok: the Chrome extension browser was logged in as **@simplfacts**, not @littlewhylab1 (no account switcher in the menu) → TikTok was skipped. Before any TikTok step check `fetch('/passport/web/account/info/')` → `data.username` and stop if it is not the Little Why Lab account.
+- YouTube Studio tags: focus the last `#text-input`, `execCommand('insertText', 'a,b,c,')`, then press Return with the computer tool (10 chips). Video language "Englisch (Vereinigte Staaten)" via `ytcp-form-language-input`. Altered-content question answered "No" (animation + synthetic voice); Dean has not confirmed this yet.
+- ep_086–093 are still not on YouTube (ep_082–085 were re-rendered and scheduled on 12-12). Schedule them next, oldest first.
+- Upload log: `upload_log.csv`.
+- `lib.glow_star` with a tiny radius crashed only in the full render (CornerPathEffect returns None) – preview frames do not catch such cases; a sweep of all frames at `WARUM_SS=0.25` does.
+- 2026-12-12 run: scheduled on YouTube ep_082–085 (12-12) and ep_094–097 (12-13); still open: ep_086–093. New videos therefore go to 12-14 or later. TikTok stayed blocked (Chrome still on @simplfacts at the end of the run); none of these 8 videos is on TikTok yet.
+- The YouTube upload helper functions (`__up`, `__meta`, `__sched`, `__done`) are lost on every navigation: redefine them in the same javascript_tool call that runs `__up`.
