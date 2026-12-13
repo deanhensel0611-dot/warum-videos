@@ -103,3 +103,10 @@ Runs in every daily run without asking Dean. Needs his Mac on with the Claude de
 - Loudness after the render was −15 LUFS; a +1 dB pass with limiter (video stream copied) gives −14.2.
 - TikTok 2026-12-13: Chrome was again signed in as @simplfacts → nothing scheduled on TikTok. Metricool's brand has TikTok @littlewhylab1 connected (possible route, only if Dean asks for it).
 - ep_086–093 (old look) are still not uploaded; asked Dean whether he still wants them (do not post them without his answer).
+
+## Erfahrungen (2026-12-13, TikTok)
+- TikTok over the Chrome extension works. Check the account before EVERY upload and before "Planen": `fetch('/passport/web/account/info/')` → `data.username` must be `littlewhylab1`. It was `simplfacts` for a while and changed later the same day; if wrong, ask Dean and check again (never log out or log in yourself).
+- `file_upload` takes max 10 MB: two-pass encode to 1080x1920, 30 fps, ≈9.3 MB (video kbit = 9.3e6*8/duration/1000-100, AAC 96k) into /mnt/user-data/outputs; quality was good.
+- Schedule form: time zone field triple-click, Backspace, type "New York", click the option (if "No options", repeat). The default minute is not :00. Hours: click visible hours to scroll the list.
+- "Kurze Inhaltsprüfung" often runs >10 min; after 5 min "Planen" → dialog "Jetzt veröffentlichen" keeps the schedule (verified twice in the content list).
+- 2026-12-13 TikTok (New York): ep_098 12-13 13:00, ep_099 12-13 18:00, ep_100 12-13 21:00, ep_101 12-14 07:00.
