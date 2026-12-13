@@ -132,6 +132,154 @@ def sticker(c, lines, age, y=340, size=96, fill='#ff3d7f', rot=-3.0):
     c.restore()
 
 
+# ---------------- character: adult bust with expressions (hooks, reactions) ----------------
+# brow = lift, tilt = inner brow up(+)/down(-), arch_r = extra lift of the right brow, eye = lid opening,
+# mw = mouth half width, mo = mouth opening, mc = corner lift, rnd = 0 flat D-shape .. 1 round O
+EXPR = {
+    'neutral':   dict(brow=0, tilt=0, arch_r=0, eye=1.0, mw=54, mo=0, mc=4, rnd=0),
+    'surprised': dict(brow=30, tilt=4, arch_r=0, eye=1.28, mw=44, mo=82, mc=0, rnd=1),
+    'thinking':  dict(brow=4, tilt=-3, arch_r=30, eye=0.84, mw=42, mo=0, mc=-4, rnd=0),
+    'worried':   dict(brow=8, tilt=22, arch_r=0, eye=1.08, mw=52, mo=0, mc=-22, rnd=0),
+    'wince':     dict(brow=-14, tilt=-16, arch_r=0, eye=0.08, mw=62, mo=34, mc=-12, rnd=0),
+    'yawn':      dict(brow=14, tilt=10, arch_r=0, eye=0.05, mw=68, mo=150, mc=0, rnd=0.8),
+    'aha':       dict(brow=24, tilt=2, arch_r=0, eye=1.1, mw=66, mo=46, mc=16, rnd=0),
+}
+
+
+def mix_expr(a, b, k):
+    return {n: lerp(EXPR[a][n], EXPR[b][n], k) for n in EXPR[a]}
+
+
+def person(c, x, y, t, s=1.0, expr='neutral', prev='neutral', k=1.0, look=(0.0, 0.0), tilt=0.0,
+           skin=('#ffd2ad', '#eba67c', '#a65f49'), hair=('#6a4636', '#3d261f', '#1f120f'),
+           shirt=('#3fc6c0', '#1c8f9c', '#0d4d63'), rim='#ffe4cc'):
+    """Head centre at (x, y); head is about 420 px wide at s=1. `prev` -> `expr` blended by k (0..1)."""
+    E = mix_expr(prev, expr, ease_back(clamp(k), 1.6) if k < 1 else 1.0)
+    ink = '#2a1512'
+    c.save(); c.translate(x, y + math.sin(t * 2.1) * 5); c.scale(s, s)
+    # shoulders + neck
+    b = skia.Path(); b.moveTo(-90, 215); b.cubicTo(-190, 270, -400, 290, -440, 470); b.cubicTo(-475, 640, -480, 900, -480, 1500)
+    b.lineTo(480, 1500); b.cubicTo(480, 900, 475, 640, 440, 470); b.cubicTo(400, 290, 190, 270, 90, 215); b.close()
+    shaded(c, b, *shirt, rim='#bfe8ff', depth=44)
+    neck = skia.Path(); neck.moveTo(-88, 90); neck.lineTo(88, 90); neck.cubicTo(84, 190, 90, 240, 118, 285)
+    neck.cubicTo(60, 350, -60, 350, -118, 285); neck.cubicTo(-90, 240, -84, 190, -88, 90); neck.close()
+    shaded(c, neck, *skin, rim=rim, depth=26, shadow=False)
+    c.save(); c.clipPath(neck, doAntiAlias=True)
+    c.drawOval(skia.Rect(-170, 90, 170, 268), P(color=col(skin[2], 170), blur=16)); c.restore()
+    collar = skia.Path(); collar.moveTo(-122, 280); collar.cubicTo(-60, 362, 60, 362, 122, 280)
+    c.drawPath(collar, P(color=col(shirt[2]), stroke=26))
+
+    c.save(); c.translate(0, 120); c.rotate(tilt + math.sin(t * 1.4) * 1.2); c.translate(0, -120)
+    for sg in (-1, 1):  # ears
+        ear = skia.Path(); ear.addOval(skia.Rect(sg * 196 - 42, -30, sg * 196 + 42, 92))
+        shaded(c, ear, *skin, rim=rim, depth=16, shadow=False)
+        c.drawArc(skia.Rect(sg * 204 - 18, 0, sg * 204 + 18, 60), 90 if sg < 0 else 270, 180, False, P(color=col(skin[2], 200), stroke=8))
+    head = skia.Path()
+    head.moveTo(0, -250); head.cubicTo(128, -250, 205, -160, 202, -20); head.cubicTo(200, 90, 165, 172, 92, 218)
+    head.cubicTo(40, 252, -40, 252, -92, 218); head.cubicTo(-165, 172, -200, 90, -202, -20)
+    head.cubicTo(-205, -160, -128, -250, 0, -250); head.close()
+    shaded(c, head, *skin, rim=rim, depth=42, shadow=False)
+    lx, ly = look; fx, fy = lx * 16, ly * 12  # features slide a little with the gaze: fake head turn
+    c.save(); c.clipPath(head, doAntiAlias=True)
+    for sg in (-1, 1):  # soft warmth on the cheekbones, no cartoon blush
+        glow(c, sg * 118 + fx, 72 + fy, 70, '#e0725a', 42)
+    c.restore()
+
+    bl = (t + 1.3) % 3.4; blink = 1.0 if bl > 0.16 else abs(bl - 0.08) / 0.08
+    op = max(0.0, E['eye'] * blink)
+    for sg in (-1, 1):
+        ex, ey = sg * 82 + fx, 0 + fy
+        if op > 0.18:
+            h = 30 * op
+            eye = skia.Path(); eye.moveTo(ex - 40, ey + 2); eye.cubicTo(ex - 22, ey - h * 1.25, ex + 22, ey - h * 1.25, ex + 40, ey + 2)
+            eye.cubicTo(ex + 22, ey + h * 0.85, ex - 22, ey + h * 0.85, ex - 40, ey + 2); eye.close()
+            c.drawPath(eye, P(color=col('#fdf6ee')))
+            c.save(); c.clipPath(eye, doAntiAlias=True)
+            px, py = ex + lx * 15, ey + ly * 11
+            c.drawCircle(px, py, 21, P(color=col('#5a3a2a'))); c.drawCircle(px, py, 11, P(color=col('#140a08')))
+            c.drawCircle(px - 7, py - 8, 6.5, P(color=col('#ffffff')))
+            c.restore()
+            lid = skia.Path(); lid.moveTo(ex - 44, ey + 2); lid.cubicTo(ex - 22, ey - h * 1.32, ex + 22, ey - h * 1.32, ex + 44, ey + 0)
+            q = P(color=col(ink), stroke=11); q.setStrokeCap(skia.Paint.kRound_Cap); c.drawPath(lid, q)
+        else:
+            lid = skia.Path(); lid.moveTo(ex - 40, ey); lid.quadTo(ex, ey + 22, ex + 40, ey)
+            q = P(color=col(ink), stroke=11); q.setStrokeCap(skia.Paint.kRound_Cap); c.drawPath(lid, q)
+        lift = E['brow'] + (E['arch_r'] if sg > 0 else 0)
+        inner = (ex - sg * 46, ey - 62 - lift - E['tilt']); outer = (ex + sg * 50, ey - 60 - lift + E['tilt'] * 0.35)
+        br = skia.Path(); br.moveTo(*inner); br.quadTo(ex + sg * 4, ey - 90 - lift, *outer)
+        q = P(color=col(hair[1]), stroke=23); q.setStrokeCap(skia.Paint.kRound_Cap); c.drawPath(br, q)
+
+    nose = skia.Path(); nose.moveTo(fx * 1.3 + 4, 4 + fy); nose.cubicTo(fx * 1.3 + 2, 48, fx * 1.3 + 40, 76, fx * 1.3 + 22, 90 + fy)
+    nose.quadTo(fx * 1.3 + 2, 101 + fy, fx * 1.3 - 16, 92 + fy)
+    q = P(color=col(skin[2], 215), stroke=11); q.setStrokeCap(skia.Paint.kRound_Cap); c.drawPath(nose, q)
+    c.drawCircle(fx * 1.3 + 2, 72 + fy, 11, P(color=col('#fff0dd', 140), blur=8))
+
+    mx, my = fx, 150 + fy; w, o, mc, r = E['mw'], max(0.0, E['mo']), E['mc'], E['rnd']
+    if o < 7:
+        m = skia.Path(); m.moveTo(mx - w, my - mc); m.quadTo(mx, my + mc * 0.9, mx + w, my - mc)
+        q = P(color=col('#7a2f2c'), stroke=13); q.setStrokeCap(skia.Paint.kRound_Cap); c.drawPath(m, q)
+    else:
+        top = my - o * (0.12 + 0.30 * r); bot = top + o
+        ymid = top + o * (0.12 + 0.38 * r)  # corner height: high for a D-shape, middle for an O
+        yc = ymid - mc
+        m = skia.Path(); m.moveTo(mx - w, yc)
+        m.cubicTo(mx - w * (0.6 + 0.4 * (1 - r)), top - 2, mx + w * (0.6 + 0.4 * (1 - r)), top - 2, mx + w, yc)
+        m.cubicTo(mx + w * 0.96, bot - o * 0.12, mx + w * 0.5, bot, mx, bot)
+        m.cubicTo(mx - w * 0.5, bot, mx - w * 0.96, bot - o * 0.12, mx - w, yc); m.close()
+        c.drawPath(m, P(color=col('#4a0f1e')))
+        c.save(); c.clipPath(m, doAntiAlias=True)
+        c.drawRoundRect(skia.Rect(mx - w * 0.82, top - 10, mx + w * 0.82, top + min(19.0, o * 0.3)), 9, 9, P(color=col('#fff8f0')))
+        c.drawOval(skia.Rect(mx - w * 0.66, bot - min(46.0, o * 0.38), mx + w * 0.66, bot + 26), P(color=col('#e8697a')))
+        c.restore()
+        c.drawPath(m, P(color=col('#8a3a36'), stroke=9))
+
+    hp = skia.Path()  # hair: cap with a swept fringe
+    hp.moveTo(-204, 10); hp.cubicTo(-262, -190, -130, -322, 30, -306); hp.cubicTo(170, -316, 262, -190, 206, 10)
+    hp.cubicTo(196, -40, 188, -80, 160, -122); hp.cubicTo(96, -142, 40, -172, 6, -200)
+    hp.cubicTo(-30, -140, -100, -116, -162, -112); hp.cubicTo(-186, -76, -196, -36, -204, 10); hp.close()
+    shaded(c, hp, *hair, rim=rim, depth=30)
+    for dx0, dy0, dx1, dy1 in ((-150, -200, -20, -282), (-84, -156, 40, -252), (60, -250, 172, -168)):
+        st = skia.Path(); st.moveTo(dx0, dy0); st.quadTo((dx0 + dx1) / 2 - 20, (dy0 + dy1) / 2 - 36, dx1, dy1)
+        q = P(color=col('#b07b5c', 120), stroke=12, blur=3); q.setStrokeCap(skia.Paint.kRound_Cap); c.drawPath(st, q)
+    c.restore(); c.restore()
+
+
+# ---------------- "look here": mark the part that is being talked about ----------------
+def highlight(c, path, t, age=1.0, hexcol='#8dff9e', width=12.0, fill=60, behind=()):
+    """Glowing pulsing outline + light tint on `path`. age = seconds since the word was spoken (pop in).
+    behind = paths of objects in front of the marked part; the glow is not drawn over them."""
+    k = clamp(age / 0.25)
+    if k <= 0: return
+    pulse = 0.75 + 0.25 * math.sin(t * 6.0)
+    c.save()
+    for front in behind:
+        c.clipPath(front, skia.ClipOp.kDifference, True)
+    c.save(); c.clipPath(path, doAntiAlias=True)
+    c.drawPath(path, P(color=col(hexcol, int(fill * k * pulse))))
+    c.drawPath(path, P(color=col(hexcol, int(190 * k * pulse)), stroke=width * 5, blur=width * 1.6)); c.restore()
+    c.drawPath(path, P(color=col(hexcol, int(230 * k * pulse)), stroke=width * (2.6 + 2.0 * (1 - k)), blur=width * 1.1))
+    c.drawPath(path, P(color=col('#f4fff2', int(255 * k)), stroke=width * 0.55))
+    c.restore()
+
+
+def flow_arrows(c, path, t, age=1.0, hexcol='#ffffff', size=48.0, gap=120.0, speed=190.0):
+    """Chevrons running along `path`: shows direction of a force or a flow."""
+    k = clamp(age / 0.3)
+    if k <= 0: return
+    meas = skia.PathMeasure(path, False); n = meas.getLength()
+    d = (t * speed) % gap
+    while d < n:
+        pos, tan = meas.getPosTan(d)
+        a = int(255 * k * clamp(min(d, n - d) / (gap * 0.7)))
+        c.save(); c.translate(pos.x(), pos.y()); c.rotate(math.degrees(math.atan2(tan.y(), tan.x())))
+        ch = skia.Path(); ch.moveTo(-size * 0.45, -size * 0.7); ch.lineTo(size * 0.35, 0); ch.lineTo(-size * 0.45, size * 0.7)
+        for colr, al, sw in ((('#10202c'), int(a * 0.55), size * 0.72), (hexcol, a, size * 0.38)):
+            q = P(color=col(colr, al), stroke=sw); q.setStrokeCap(skia.Paint.kRound_Cap); q.setStrokeJoin(skia.Paint.kRound_Join)
+            c.drawPath(ch, q)
+        c.restore()
+        d += gap
+
+
 # ---------------- production runner: 1440x2560, 60 fps, two processes ----------------
 OUT_W, OUT_H, OUT_FPS = 1440, 2560, 60
 _JOB = {}
