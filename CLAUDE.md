@@ -96,3 +96,10 @@ Runs in every daily run without asking Dean. Needs his Mac on with the Claude de
 - `lib.glow_star` with a tiny radius crashed only in the full render (CornerPathEffect returns None) – preview frames do not catch such cases; a sweep of all frames at `WARUM_SS=0.25` does.
 - 2026-12-12 run: scheduled on YouTube ep_082–085 (12-12) and ep_094–097 (12-13); still open: ep_086–093. New videos therefore go to 12-14 or later. TikTok stayed blocked (Chrome still on @simplfacts at the end of the run); none of these 8 videos is on TikTok yet.
 - The YouTube upload helper functions (`__up`, `__meta`, `__sched`, `__done`) are lost on every navigation: redefine them in the same javascript_tool call that runs `__up`.
+
+## Erfahrungen (2026-12-13)
+- First full look-v2 run (ep_098–101): write with `engine/v2.py` (shot list) + `engine/props_v2.py`; check the contact sheet (`python3 engine/v2.py <module> <out>` after `run.py <module> <out> audio`). Render ≈12 min per episode on 2 cores.
+- v2 videos are 130–260 MB (over GitHub's 100 MB limit). Upload route: split into 90 MB parts, push to a temporary orphan branch `upload-<date>` of littlewhylab-media, fetch all parts in the YouTube Studio tab and build one `File([...parts])`. **Delete the branch `upload-2026-12-13` once its videos are live (from 2026-12-15).**
+- Loudness after the render was −15 LUFS; a +1 dB pass with limiter (video stream copied) gives −14.2.
+- TikTok 2026-12-13: Chrome was again signed in as @simplfacts → nothing scheduled on TikTok. Metricool's brand has TikTok @littlewhylab1 connected (possible route, only if Dean asks for it).
+- ep_086–093 (old look) are still not uploaded; asked Dean whether he still wants them (do not post them without his answer).

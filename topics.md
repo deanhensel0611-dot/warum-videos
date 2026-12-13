@@ -100,11 +100,19 @@ Add new ideas at the bottom. Pick only questions with a clear, well-established 
 - [x] How do glow-in-the-dark stickers glow? (ep_095_how_do_glow_in_the_dark_stickers_glow)
 - [x] Why is ice so slippery? (ep_096_why_is_ice_so_slippery)
 - [x] Why do knuckles crack? (ep_097_why_do_knuckles_crack)
-- [ ] Why do cats' eyes shine in the dark?
-- [ ] Why does metal rust?
-- [ ] How do wet dogs shake themselves dry?
-- [ ] Why do our ears pop on a plane?
+- [x] Why do cats' eyes shine in the dark? → ep_098_why_do_cats_eyes_shine_in_the_dark
+- [x] Why does metal rust? → ep_099_why_does_metal_rust
+- [x] How do wet dogs shake themselves dry? → ep_100_how_do_wet_dogs_shake_dry
+- [x] Why do our ears pop on a plane? → ep_101_why_do_ears_pop_on_a_plane
 - [ ] Why does your voice sound strange in recordings?
 - [ ] Why does your stomach growl?
 - [ ] Why do we get dizzy after spinning?
 - [ ] Why does your foot fall asleep?
+- [ ] How do noisy crickets chirp with their wings?
+- [ ] Why does a mint make your mouth feel cold?
+- [ ] How do flies walk on the ceiling?
+- [ ] Why is the night sky dark?
+- [ ] How does a thermos keep drinks hot?
+- [ ] Why do we get goosebumps from music?
+- [ ] How do sharks find hidden prey?
+- [ ] Why does paper turn yellow?

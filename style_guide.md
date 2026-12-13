@@ -81,6 +81,7 @@ Insights from fewer than 5 videos per feature are marked "uncertain". Separate s
 - 2026-12-12 (n=21 TikToks posted 12-06…12-11 and 17 E2 Shorts with ≥100 views, last 14 days via Windsor.ai): TikTok watch share top quartile bones 35 %, eyes/colour 30 %, cat purr 24 %, tides 21 %, ants 20 %; bottom batteries 6 %, balloon 7 %, northern lights 9 %, mirrors 8 %, octopus 8 %. The top is mostly body and animal topics, the bottom mostly objects/physics → topic effect (**uncertain**, repeating). YouTube: E2 Shorts average ≈34 % viewed (hiccups 55 %, octopus 53 %, mirrors 42 % lead; balloon 23 %, microwave 24 %, eyes 25 % trail) – no better than the long E1 videos (≈38–40 %) → E2 closed.
 
 ## Change history
+- 2026-12-13: first production episodes in look v2 (ep_098–101, 62.4 / 72.9 / 63.5 / 63.9 s; cats' eyes, rust, wet dogs, ears on a plane). New shared tools: engine/v2.py (shot list, camera, chunked captions, tags, contact sheet), engine/props_v2.py (cat, eye cut-away, night street, flashlight, car, road stud, dog with shake).
 - 2026-12-12: E2 closed (no measurable gain; length stays 62–68 s). **E4 started: claim-first hook** on ep_094–097 (62.6 / 62.7 / 65.2 / 66.6 s). New lib props: print_finger (fingerprint with growth waves), skin_profile, koala, glow_star, phosphor_crystal, leaky_bucket, figure_skate, ice_surface, joint_section (normal / MRI look), plain_hand, stage_pill.
 - 2026-12-07: No new style change (E2: first 4 TikToks measured, leaning positive but uncertain; E3 0 measured). E3 continued on ep_090–093 (63.0 / 63.1 / 63.0 / 63.7 s, 6 camera moves each). New lib props: ice_pop, cold_puffs, freeze_overlay (palate, vessel, trigeminal nerve, forehead pain + 'wrong address' pin on head_profile), vessel_tube (clamp/widen with flowing cells), touch_grid (row/column electrodes, field glow, drain at a touch, scan line, crosshair hit), charge_dot, banana, hot_air_balloon (burner, inner heat glow), candle (Earth teardrop → round blue microgravity flame), beach_ball, honeybee (plain side view, bumble=True variant, natural compound eye), uv_flower (bee-view UV bullseye + nectar guides), bee_eye (compound-eye facets).
 - 2026-12-06: No new style change (E2 + E3 0 measured – no YouTube data (Windsor quota), no new TikToks). E3 (camera grammar + signature shot) applied for the first time on ep_086–089 (62.8 / 62.3 / 66.2 / 64.6 s, all inside the E2 window, 6 camera moves each). New lib props: FW_COLS, firework_burst (peony burst with trails, gravity, fade), firework_rise, city_skyline, star_pellet (metal-salt pellet, burn glow), firework_shell (cut-away with stars), energy_steps (electron energy-level diagram), dolphin (plain bottlenose, eye open/closed, blowhole) + dolphin_hole, camel (plain dromedary, walk cycle, hump size, head down to drink), blood_cell (round with dimple → oval, swell), dunes, glass_pane (window with glints), sand_pile, wood_block.
@@ -110,6 +111,12 @@ Visual rules now live in `skills/shorts-style/SKILL.md`; where they differ from 
 
 ## Daily reports
 (newest on top, max. 10 lines each)
+
+**2026-12-13** (data: 21 TikToks + 55 YouTube rows, last 14 days via Windsor.ai)
+- Worked: TikTok watch share bones 35 %, eyes/colour 30 %, purr 24 %, tides 20 %; YouTube hiccups 55 %, octopus 53 %, yawn 46 % avg. view (hiccups ≈1,000 views).
+- Didn't work: batteries 6 %, balloon 7 %, octopus 8 % on TikTok; balloon 23 %, microwave 24 % on YouTube.
+- Change today: look v2 on ep_098–101 (Dean's decision; 25–34 shots per video instead of 8 scenes; motion.py 0–2 % still). E4 claim-first hook kept on ep_098–101.
+- Uncertain: look v2 has 0 measured videos; E3 0 measured; topic vs. style still not separable.
 
 **2026-12-12** (data: 21 TikToks + YouTube last 14 days via Windsor.ai)
 - Worked: TikTok watch share bones 35 %, eyes/colour 30 %, purr 24 %; YouTube hiccups 55 %, octopus 53 % avg. view (ants, hiccups, bread ≈1,000 views).

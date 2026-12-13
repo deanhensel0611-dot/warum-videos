@@ -56,6 +56,11 @@ Learn principles, never copy characters, designs, scripts or music from other cr
   scene i). `run.py <ep> <out> preview` writes 4 stills per scene, `render` writes 1440x2560/60 fps. `review.py` does not
   apply to v2 episodes – use the preview stills and `motion.py`.
 
+## Production notes (2026-12-13)
+- Write v2 episodes with `engine/v2.py`: `SHOTS` list + `make_frame(...)`; captions are chunks split by `|`.
+  Check with `python3 engine/v2.py <module> <out_dir>` (contact sheet, one still per shot) after `run.py ... audio`.
+- Keep tags above world y≈1300 or they collide with the captions; zoomed shots need their own tag positions.
+
 ## Learning log (newest first; max. 2 changes per day)
 - 2026-12-13 (research run): added `person` (rule 12) and `highlight` / `flow_arrows` (rule 13); checked on stills and a 5 s probe
   (character hook + joint with marked capsule), not yet in a posted video. Seen, not yet a rule: S5 holds one continuous push-in
