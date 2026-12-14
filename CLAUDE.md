@@ -6,7 +6,7 @@ Owner: Dean. He talks German – write all chat messages to him in **German**, t
 ## Look v3 Papier-Collage (ab 2026-12-14, Richtung von Dean bestätigt)
 - Dean: die gezeichneten Looks (v1/v2) wirken wie KI-Slop (auch laut Kommentaren). Er fand den Papier-Stil „deutlich deutlich besser“. Vorbild: youtube.com/shorts/6xhyB8Hlznc (nur Stil, nichts kopieren).
 - Code: `engine/paper.py` (Papier, Figur mit festen Armlängen, Gesten, Foley), Referenz `engine/samples/paper_ears.py`. Kein Blush, keine Musik, keine Whoosh-Sounds.
-- **Länge (Dean 2026-12-14): mindestens 60 s, höchstens 90 s.** Vor dem Rendern die Dauer prüfen. Kartenwechsel und Gesten bleiben stumm (auch kein Papier-Schiebegeräusch).
+- **Länge (Dean 2026-12-14): mindestens 60 s, höchstens 90 s.** Vor dem Rendern die Dauer prüfen. Ton (Dean 2026-12-14): das Papiergeräusch (Schieben/Rascheln, `slide`/`rustle`) findet er passend; **keine Klopf-/Tipp-Geräusche** (nerven ihn).
 - **Die tägliche Produktion ist seit 2026-12-14 pausiert**, bis Dean das komplette Testvideo freigibt. Danach: Laufanleitung unten auf v3 umstellen und die Produktion wieder aktivieren.
 - Stil-Recherche: ab jetzt am v3-Look arbeiten, nicht mehr an v2.
 

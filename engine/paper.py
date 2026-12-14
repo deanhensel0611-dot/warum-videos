@@ -265,10 +265,18 @@ def band(x, lo, hi):
 
 def norm(x): return x / (np.abs(x).max() + 1e-9)
 
-def tap():
-    n = int(SR * 0.16); t = np.arange(n) / SR
-    x = band(rng.standard_normal(n), 250, 3800) * np.exp(-t * 55) + 0.012 * np.sin(2 * np.pi * 130 * t) * np.exp(-t * 35)
-    return norm(x)
+def slide(d=0.38):
+    n = int(SR * d); t = np.linspace(0, 1, n)
+    x = band(rng.standard_normal(n), 900, 6500)
+    grain = np.repeat(rng.uniform(0.35, 1.0, n // 180 + 1), 180)[:n]
+    return norm(x * grain * np.sin(np.pi * t ** 0.7) ** 1.6)
+
+def rustle(d=0.22):
+    n = int(SR * d); x = np.zeros(n)
+    for _ in range(26):
+        s = rng.integers(0, n - 500); ln = rng.integers(80, 420)
+        x[s:s + ln] += rng.standard_normal(ln) * np.hanning(ln) * rng.uniform(0.2, 1)
+    return norm(band(x, 1500, 9000))
 
 def pop():
     n = int(SR * 0.22); t = np.arange(n) / SR

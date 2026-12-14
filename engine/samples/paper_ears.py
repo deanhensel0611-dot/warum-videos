@@ -437,7 +437,7 @@ def frame(c, t):
     captions(c, t, capy)
 
 
-# ---------------- sound: voice + paper taps, ding, chime; no music, no sweeps ----------------
+# ---------------- sound: voice + paper slide/rustle, pop, ding, chime; no music, no knocking ----------------
 def soundtrack():
     mix = speech.copy()
     a, b = int(at(4, 0.43) * SR), int(at(4, 0.66) * SR)  # "sounds go muffled": the voice goes muffled too
@@ -446,12 +446,11 @@ def soundtrack():
     def put(when, x, gain):
         i = int(max(0, when) * SR); e = min(len(mix), i + len(x))
         if e > i: mix[i:e] += x[:e - i] * gain
-    for n, (t0, _) in enumerate(CARDS):
-        put(t0 + 0.34, tap(), 0.2)  # the card lands; travel and gestures are silent
-    for w in (S[1] + 0.4, S[1] + 1.3, at(6, 0.1) + 0.5, at(7, 0.72), at(10, 0.35), at(10, 0.62), at(11, 0.34), at(11, 0.68), at(12, 0.6), at(12, 0.67), at(15, 0.76)):
-        put(w, tap(), 0.15)
-    for a_, _, _ in BADGES: put(a_ + 0.1, tap(), 0.14)
-    put(POP, pop(), 0.55); put(POP + 0.06, lib.sfx('ding'), 0.14); put(at(4, 0.8), tap(), 0.45); put(at(15, 0.04) + 0.5, pop(), 0.22)
+    for n, (t0, _) in enumerate(CARDS):  # paper only: no knocking (Dean)
+        if n: put(t0 - 0.02, slide(0.34), 0.17)
+    for k in ACT.keys[1:]: put(k[0] + 0.04, rustle(), 0.05)
+    for a_, _, _ in BADGES: put(a_, rustle(0.3), 0.14)
+    put(POP, pop(), 0.55); put(POP + 0.06, lib.sfx('ding'), 0.14); put(at(15, 0.04) + 0.5, pop(), 0.22)
     for t0, dur in ((0.0, S[1]), (S[2], S[3] - S[2]), (S[15], T - S[15])):  # aircraft cabin hum under the plane pictures
         n = int(SR * dur); env = np.minimum(1, np.minimum(np.arange(n), np.arange(n)[::-1]) / (SR * 0.5))
         put(t0, norm(band(rng.standard_normal(n), 45, 320)) * env, 0.028)
