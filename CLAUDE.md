@@ -119,3 +119,16 @@ Runs in every daily run without asking Dean. Needs his Mac on with the Claude de
 - TikTok: ep_098-100 went out with the whoosh; ep_101 was replaced (new post 12-14 07:00 New York).
 - ep_086-093, when ever uploaded, need their audio rebuilt first.
 - Do not delete media branch `upload-2026-12-13` or `v/*_nw.mp4` before the posts are live (from 2026-12-16).
+
+## Erfahrungen (2026-12-14, Tageslauf ep_102–105)
+- YouTube: „Tägliches Upload-Limit erreicht“ erneut → ep_101 und ep_102–105 sind NICHT auf YouTube. Nächster Lauf: diese zuerst (ältestes zuerst: 101, 102, 103, 104, 105), danach neue Videos. Bei Limit nicht weiter versuchen, nichts verifizieren.
+- Dateien zum Upload (Media-Repo, in 90-MB-Teilen `v/<slug>.mp4.p0/.p1`, per `File([...parts])` zusammensetzen): ep_101 im Branch `upload-2026-12-13` (`why_do_ears_pop_on_a_plane_nw`), ep_102–105 im Branch `upload-2026-12-14` (`why_does_your_voice_sound_strange`, `why_does_your_stomach_growl`, `why_do_we_get_dizzy`, `why_does_your_foot_fall_asleep`). Branches erst löschen, wenn die Videos live sind.
+- YouTube-Texte (Titel | Beschreibung), „Nicht für Kinder“:
+  - 102: `Why Does Your Voice Sound Strange in Recordings? 🎙️ #shorts` | `You hear yourself partly through your own head. A recording leaves that path out. Science explained simply. #science #voice #humanbody #funfacts #explained`
+  - 103: `Why Does Your Stomach Growl? 🍽️ #shorts` | `Not just hunger: your gut runs a cleaning wave between meals. Science explained simply. #science #humanbody #digestion #funfacts #explained`
+  - 104: `Why Do We Get Dizzy After Spinning? 🌀 #shorts` | `You stop, but the fluid in your inner ear keeps flowing. Science explained simply. #science #humanbody #balance #funfacts #explained`
+  - 105: `Why Does Your Foot Fall Asleep? 🦶 #shorts` | `It's mostly a squashed nerve, not a foot without blood. Science explained simply. #science #humanbody #nerves #funfacts #explained`
+- v2/motion.py: ein harter Schnitt zählt nur, wenn sich die Nachbar-Einstellungen farblich deutlich unterscheiden. Also Hintergrundfarben abwechseln, sonst fehlen „bigChanges“.
+- Vor dem Rendern Randabschnitt prüfen (Tags/pop_text ragen leicht aus dem Bild); Vorschau allein reicht nicht, Kontaktbogen genau ansehen.
+- Windsor.ai: Lesen pausiert, weil 2 Konten verbunden sind und der Free-Plan 1 erlaubt → Dean muss eines trennen oder upgraden.
+- TikTok-Zeitzonenfeld: anklicken, cmd+a, „New York“ tippen (Backspace allein reicht nicht).

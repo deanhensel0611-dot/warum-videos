@@ -104,10 +104,10 @@ Add new ideas at the bottom. Pick only questions with a clear, well-established 
 - [x] Why does metal rust? → ep_099_why_does_metal_rust
 - [x] How do wet dogs shake themselves dry? → ep_100_how_do_wet_dogs_shake_dry
 - [x] Why do our ears pop on a plane? → ep_101_why_do_ears_pop_on_a_plane
-- [ ] Why does your voice sound strange in recordings?
-- [ ] Why does your stomach growl?
-- [ ] Why do we get dizzy after spinning?
-- [ ] Why does your foot fall asleep?
+- [x] Why does your voice sound strange in recordings? (ep_102)
+- [x] Why does your stomach growl? (ep_103)
+- [x] Why do we get dizzy after spinning? (ep_104)
+- [x] Why does your foot fall asleep? (ep_105)
 - [ ] How do noisy crickets chirp with their wings?
 - [ ] Why does a mint make your mouth feel cold?
 - [ ] How do flies walk on the ceiling?

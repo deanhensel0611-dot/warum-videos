@@ -112,6 +112,12 @@ Visual rules now live in `skills/shorts-style/SKILL.md`; where they differ from 
 ## Daily reports
 (newest on top, max. 10 lines each)
 
+**2026-12-14** (data: none – Windsor reads paused: 2 accounts connected, Free plan allows 1)
+- Change today: none (no data, no change). Look v2 stays; ep_102–105 use 28–31 shots, a person with reactions, hands, highlights.
+- Note: hard cuts only count on screen when neighbouring shots differ in colour – vary backdrops between shots (motion.py gate).
+- Uncertain: all v2 effects; E4 unmeasured.
+- Needs Dean: disconnect one account in Windsor.ai (or upgrade) to get the daily analysis back.
+
 **2026-12-13** (data: 21 TikToks + 55 YouTube rows, last 14 days via Windsor.ai)
 - Worked: TikTok watch share bones 35 %, eyes/colour 30 %, purr 24 %, tides 20 %; YouTube hiccups 55 %, octopus 53 %, yawn 46 % avg. view (hiccups ≈1,000 views).
 - Didn't work: batteries 6 %, balloon 7 %, octopus 8 % on TikTok; balloon 23 %, microwave 24 % on YouTube.
