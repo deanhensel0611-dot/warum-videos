@@ -3,6 +3,12 @@
 Animated 60–75 s vertical explainer shorts: **science explained simply, for a general audience (curious adults and teens; families welcome)** – NOT kid-directed (since 2026-11-18, Dean's decision; episodes 1–13 were the old kids format). In **English**, for **TikTok and YouTube Shorts only** (Instagram is not used).
 Owner: Dean. He talks German – write all chat messages to him in **German**, the videos themselves in **English**.
 
+## Look v3 Papier-Collage (ab 2026-12-14, Richtung von Dean bestätigt)
+- Dean: die gezeichneten Looks (v1/v2) wirken wie KI-Slop (auch laut Kommentaren). Er fand den Papier-Stil „deutlich deutlich besser“. Vorbild: youtube.com/shorts/6xhyB8Hlznc (nur Stil, nichts kopieren).
+- Code: `engine/paper.py` (Papier, Figur mit festen Armlängen, Gesten, Foley), Referenz `engine/samples/paper_ears.py`. Kein Blush, keine Musik, keine Whoosh-Sounds.
+- **Die tägliche Produktion ist seit 2026-12-14 pausiert**, bis Dean das komplette Testvideo freigibt. Danach: Laufanleitung unten auf v3 umstellen und die Produktion wieder aktivieren.
+- Stil-Recherche: ab jetzt am v3-Look arbeiten, nicht mehr an v2.
+
 ## Look v2 (since 2026-12-13 – Dean was not satisfied with the graphics)
 - **All new episodes use look v2.** Read `skills/shorts-style/SKILL.md` before writing; it overrides the older visual rules below and in style_guide.md (white/diagram backgrounds, big top captions, stage zone, slow camera only, review.py).
 - Unchanged: facts check, voice, sfx, no music, 4 videos/day, posting, 1440x2560 60 fps CRF 16.
