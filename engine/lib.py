@@ -374,10 +374,8 @@ def sfx(kind):
         d = 0.35; t = np.arange(int(SR * d)) / SR
         f = 220 + 180 * np.sin(2 * np.pi * 14 * t) * np.exp(-t * 6)
         return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 8)
-    if kind == 'whoosh':
-        d = 0.6; t = np.arange(int(SR * d)) / SR
-        n = np.random.randn(len(t)); k = np.ones(40) / 40
-        return np.convolve(n, k, 'same') * np.sin(np.pi * t / d) * 2.5
+    if kind == 'whoosh':   # removed for good (Dean, 2026-12-14): stays silent, so old episode code still runs
+        return np.zeros(int(SR * 0.6))
     if kind == 'sparkle':
         d = 0.8; t = np.arange(int(SR * d)) / SR; out = np.zeros(len(t))
         for i, m in enumerate([84, 88, 91, 96]):

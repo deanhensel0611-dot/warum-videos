@@ -61,10 +61,10 @@ drift into the caption zone. Only `focus` x is used. Keep subjects inside 620–
 
 ## 5. Sound
 
-- **Every visible action has a sound**, matched to it: pop = appears, whoosh = moves, click = small mechanical, boing
+- **Every visible action has a sound**, matched to it: pop = appears (no whoosh, ever – Dean 2026-12-14), click = small mechanical, boing
   = impact. Signature sounds stay as in `style_guide.md`.
 - **One near-silence before the aha:** leave at least 0.6 s with no sfx right before the `ding`.
-- **Sound bridges:** at least twice per video, start the next scene's whoosh in the last 0.2 s of a scene, or let the
+- **Sound bridges:** at least twice per video, start the next scene's sound (never a whoosh) in the last 0.2 s of a scene, or let the
   ambience run across the cut.
 
 ## 6. Review loop (mandatory, before the render)

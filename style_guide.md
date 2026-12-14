@@ -17,7 +17,7 @@ Read before every new episode and apply it. The daily run updates this file (rul
 | Transitions | Cycled per scene: fade → slide → wipe → punch (no type more than 2× per video) | engine default |
 | Captions | Word-by-word highlight, max ~7 words, caption zone y≈330–560 | best practice |
 | Static shots | Never longer than 3 s without motion (camera push-in runs always; add movement inside the scene) | best practice |
-| Sound | No music. sfx with a reason only: whoosh = movement/transition, pop/click = element appears, ding = aha, ambience bed per topic (wind/water/space/forest) very quiet | Dean's brief |
+| Sound | No music. sfx with a reason only: NO whoosh or swoosh sounds ever (Dean, 2026-12-14); pop/click = element appears, ding = aha, ambience bed per topic (wind/water/space/forest) very quiet | Dean's brief |
 | Mix | Voice on top; sfx ≈ −13 dB, ambience ≈ −28 dB under voice; final loudness −14 LUFS | Dean's brief |
 | Length | 60–75 s | Dean's brief |
 | Ending | One-line recap + follow CTA; ideally a teaser for the next topic so it loops | best practice |

@@ -23,7 +23,7 @@ Owner: Dean. He talks German – write all chat messages to him in **German**, t
      - Look: only the style_guide palette + accents, one illustration style, recurring props look identical in every scene.
      - Anti-slop: all text is real typography from `text_block`/captions; no scene that looks generic or interchangeable (redo it); no shot static for more than 3 s; no transition type more than twice (the engine cycles fade/slide/wipe/punch; override with `trans=` per scene if needed).
      - Rhythm: hook lands in the first 2 s; something visibly changes every 2–4 s; tempo varies; ending recaps and teases the next topic.
-     - Sound: every sfx has a reason (whoosh = movement/transition, pop/click = element appears, `ding` = the one main aha moment, `chime` = outro). Set `ambience=` ('wind', 'water', 'space', 'forest') on the episode or per scene where it fits. No music.
+     - Sound: every sfx has a reason (**no whoosh or swoosh sounds, ever** – Dean 2026-12-14; transitions and movement stay silent; pop/click = element appears, `ding` = the one main aha moment, `chime` = outro). Set `ambience=` ('wind', 'water', 'space', 'forest') on the episode or per scene where it fits. No music.
      - Accuracy: every fact checked against a reliable source; nothing scary, no advertising.
    - Then `... render`.
    - Check the result: duration 60–90 s (`ffprobe`), loudness ≈ −14 LUFS (`ffmpeg -i video.mp4 -af ebur128 -f null -`), one frame from the middle looks right.
@@ -56,10 +56,10 @@ Uses the Windsor.ai connector (`mcp__Windsor_ai_for_Social_Media__*`, connectors
 ## Engine (engine/lib.py)
 - Backgrounds: `sky`, `sunbeams`, `clouds`, `cloud`, `birds`, `hills(t=, trees=, dark=)`, `tree`, `dust`, `vignette` (auto).
 - Characters: `sun`, `photon(vel=)`, `molecule`, `kid(wave=, helmet=)`, `face(mood='happy'|'wow')`.
-- Sound: `sfx_fn` kinds 'pop', 'click', 'boing', 'whoosh', 'sparkle', 'ding' (signature aha), 'chime' (signature outro); `ambience=` on EPISODE or scene: 'wind', 'water', 'space', 'forest'. Caption pops are automatic; final mix is loudness-normalised to −14 LUFS.
+- Sound: `sfx_fn` kinds 'pop', 'click', 'boing', 'whoosh' (silent since 2026-12-14, do not use), 'sparkle', 'ding' (signature aha), 'chime' (signature outro); `ambience=` on EPISODE or scene: 'wind', 'water', 'space', 'forest'. Caption pops are automatic; final mix is loudness-normalised to −14 LUFS.
 - Transitions: automatic cycle fade/slide/wipe/punch; per scene override `trans='fade'|'slide'|'wipe'|'punch'`. Captions highlight word by word automatically.
 - Helpers: `trail(c, points, hexcol, width)` (use this lib version for motion trails, no local copy), `col`, `P(color, stroke, blur)`, `lin`, `rad`, `ease_out/ease_in_out/ease_back`, `prog(t, start, dur)`, `text_block`.
-- A scene = `dict(name, draw=fn(c,t,D,cues), lines=[(spoken, caption)], sfx_fn=fn(D,cues)->[(t,'pop'|'boing'|'whoosh'|'sparkle')], tail=sec)`. `cues[i]['start']` is when line i is spoken – time animations to it.
+- A scene = `dict(name, draw=fn(c,t,D,cues), lines=[(spoken, caption)], sfx_fn=fn(D,cues)->[(t,'pop'|'boing'|'sparkle')], tail=sec)`. `cues[i]['start']` is when line i is spoken – time animations to it.
 - New characters/props are welcome – add reusable ones to lib.py so later episodes can use them.
 - The engine handles voice (Kokoro), captions, crossfades, slow camera push-in and rendering.
 - **Quality bar (Dean's explicit wish): very high quality.** Output is rendered supersampled at 1440x2560, 60 fps, x264 CRF 16 preset medium – do not lower these. Draw detailed, smooth, anti-aliased art; zoom into preview frames at full size and fix anything jagged, blurry, beaded or cheap-looking before rendering.
@@ -110,3 +110,12 @@ Runs in every daily run without asking Dean. Needs his Mac on with the Claude de
 - Schedule form: time zone field triple-click, Backspace, type "New York", click the option (if "No options", repeat). The default minute is not :00. Hours: click visible hours to scroll the list.
 - "Kurze Inhaltsprüfung" often runs >10 min; after 5 min "Planen" → dialog "Jetzt veröffentlichen" keeps the schedule (verified twice in the content list).
 - 2026-12-13 TikTok (New York): ep_098 12-13 13:00, ep_099 12-13 18:00, ep_100 12-13 21:00, ep_101 12-14 07:00.
+
+## Erfahrungen (2026-12-14)
+- Dean finds the whoosh sound terrible: removed for good (`lib.sfx('whoosh')` returns silence). Never add a similar noise sweep.
+- Audio can be swapped without re-rendering: `run.py <module> <out> audio`, then ffmpeg `-c:v copy` with `loudnorm=I=-14:TP=-1.5:LRA=11,volume=1.0dB,alimiter=limit=0.84:level=false`.
+- YouTube daily upload limit reached after 6 re-uploads (plus 4 from the day before). Do not do the identity verification; retry later.
+- ep_095-101 re-uploaded without whoosh, old uploads set to private (not deleted). Exception: ep_101 still missing (limit) – new file on media branch `upload-2026-12-13` (`v/why_do_ears_pop_on_a_plane_nw.mp4.p0/p1`), slot 2026-12-14 18:00 New York (= 12-15 08:00 JST); old upload oCYQ2CA_Zh0 is private. Upload it BEFORE new videos.
+- TikTok: ep_098-100 went out with the whoosh; ep_101 was replaced (new post 12-14 07:00 New York).
+- ep_086-093, when ever uploaded, need their audio rebuilt first.
+- Do not delete media branch `upload-2026-12-13` or `v/*_nw.mp4` before the posts are live (from 2026-12-16).
