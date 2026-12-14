@@ -447,9 +447,9 @@ def soundtrack():
         i = int(max(0, when) * SR); e = min(len(mix), i + len(x))
         if e > i: mix[i:e] += x[:e - i] * gain
     for n, (t0, _) in enumerate(CARDS):  # paper only: no knocking (Dean)
-        if n: put(t0 - 0.02, slide(0.34), 0.17)
-    for k in ACT.keys[1:]: put(k[0] + 0.04, rustle(), 0.05)
-    for a_, _, _ in BADGES: put(a_, rustle(0.3), 0.14)
+        if n: put(t0 - 0.02, slide(0.34), 0.08)
+    for k in ACT.keys[1:]: put(k[0] + 0.04, rustle(), 0.022)
+    for a_, _, _ in BADGES: put(a_, rustle(0.3), 0.065)
     put(POP, pop(), 0.55); put(POP + 0.06, lib.sfx('ding'), 0.14); put(at(15, 0.04) + 0.5, pop(), 0.22)
     for t0, dur in ((0.0, S[1]), (S[2], S[3] - S[2]), (S[15], T - S[15])):  # aircraft cabin hum under the plane pictures
         n = int(SR * dur); env = np.minimum(1, np.minimum(np.arange(n), np.arange(n)[::-1]) / (SR * 0.5))
