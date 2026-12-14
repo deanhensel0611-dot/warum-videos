@@ -132,3 +132,4 @@ Runs in every daily run without asking Dean. Needs his Mac on with the Claude de
 - Vor dem Rendern Randabschnitt prüfen (Tags/pop_text ragen leicht aus dem Bild); Vorschau allein reicht nicht, Kontaktbogen genau ansehen.
 - Windsor.ai: Lesen pausiert, weil 2 Konten verbunden sind und der Free-Plan 1 erlaubt → Dean muss eines trennen oder upgraden.
 - TikTok-Zeitzonenfeld: anklicken, cmd+a, „New York“ tippen (Backspace allein reicht nicht).
+- TikTok 2026-12-14 geplant und in der Liste geprüft (New York): ep_102 12-14 13:00, ep_103 12-14 18:00, ep_104 12-14 21:00, ep_105 12-15 07:00. Nächster freier Slot: 12-15 13:00.
