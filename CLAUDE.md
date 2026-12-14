@@ -3,12 +3,16 @@
 Animated 60–75 s vertical explainer shorts: **science explained simply, for a general audience (curious adults and teens; families welcome)** – NOT kid-directed (since 2026-11-18, Dean's decision; episodes 1–13 were the old kids format). In **English**, for **TikTok and YouTube Shorts only** (Instagram is not used).
 Owner: Dean. He talks German – write all chat messages to him in **German**, the videos themselves in **English**.
 
-## Look v3 Papier-Collage (ab 2026-12-14, Richtung von Dean bestätigt)
-- Dean: die gezeichneten Looks (v1/v2) wirken wie KI-Slop (auch laut Kommentaren). Er fand den Papier-Stil „deutlich deutlich besser“. Vorbild: youtube.com/shorts/6xhyB8Hlznc (nur Stil, nichts kopieren).
-- Code: `engine/paper.py` (Papier, Figur mit festen Armlängen, Gesten, Foley), Referenz `engine/samples/paper_ears.py`. Kein Blush, keine Musik, keine Whoosh-Sounds.
-- **Länge (Dean 2026-12-14): mindestens 60 s, höchstens 90 s.** Vor dem Rendern die Dauer prüfen. Ton (Dean 2026-12-14): das Papiergeräusch (Schieben/Rascheln, `slide`/`rustle`) findet er passend, aber leise halten, weil es oft vorkommt (Pegel in `paper_ears.py`: slide 0.08, rustle 0.022); **keine Klopf-/Tipp-Geräusche** (nerven ihn).
-- **Die tägliche Produktion ist seit 2026-12-14 pausiert**, bis Dean das komplette Testvideo freigibt. Danach: Laufanleitung unten auf v3 umstellen und die Produktion wieder aktivieren.
-- Stil-Recherche: ab jetzt am v3-Look arbeiten, nicht mehr an v2.
+## Look v3 Papier-Collage – aktuelle Laufanleitung (ab 2026-12-14, von Dean freigegeben)
+**Dieser Abschnitt ersetzt „Look v2“, „Daily run“ Schritt 2–6, „Episode format“ (Look und Ton) und alle Angaben zu 4 Videos pro Tag weiter unten und im Text der geplanten Aufgabe.**
+- Dean: die gezeichneten Looks (v1/v2) wirken wie KI-Slop (auch laut Kommentaren). Den Papier-Stil hat er freigegeben. Vorbild: youtube.com/shorts/6xhyB8Hlznc (nur Stil, nichts kopieren).
+- **1 Video pro Tag** (nicht 4). Länge **mindestens 60 s, höchstens 90 s**. Lieber gar keins als ein schwaches.
+- Ablauf: erstes offenes Thema aus `topics.md` → Fakten per Websuche prüfen (Quellen in den Docstring) → `engine/samples/paper_ears.py` nach `engine/episodes/ep_NNN_<slug>.py` kopieren und für das Thema neu schreiben (`TITLE`, `LINES` ≈170 Wörter, eigene Karten, Gesten in `ACT`, `CUTS`, Ton-Zeitpunkte; keine Ohren-Karten oder -Indizes stehen lassen) → `python3 engine/episodes/ep_NNN_<slug>.py /tmp/out/ep_NNN stills` und in voller Größe prüfen → `... video` → Kontaktbogen aus dem fertigen Video prüfen, `ffprobe` (60–90 s), ca. −14 LUFS. Ausgabe: 1080x1920, 30 fps (ersetzt 1440x2560/60).
+- Qualität: Hände nie vor Augen/Mund, außer die Geste verlangt es; Ellbogen hängt tief und außen; Mund zu, wenn die Figur das zeigt; nichts überlappt; Karten nie länger als ~1 s leer.
+- Ton (Dean): Stimme, leises Papier (slide 0.08, rustle 0.022), Pop/`ding` nur mit Grund, `chime` am Ende. Keine Klopf-/Tipp-Geräusche, kein Whoosh, keine Musik. Kein Blush.
+- Posten ohne Rückfrage wie bisher (YouTube Studio, TikTok über Chrome, Kontoprüfung!), je 1 Video pro Tag: YouTube 14:00 New York, TikTok 13:00 New York, jeweils am nächsten Tag, der im jeweiligen Plan noch kein Little-Why-Lab-Video hat.
+- **Alte v1/v2-Videos, die noch nicht auf YouTube sind (ep_086–093, ep_101–105), nicht hochladen**, außer Dean verlangt es.
+- Stil-Recherche: am v3-Look arbeiten, nicht mehr an v2.
 
 ## Look v2 (since 2026-12-13 – Dean was not satisfied with the graphics)
 - **All new episodes use look v2.** Read `skills/shorts-style/SKILL.md` before writing; it overrides the older visual rules below and in style_guide.md (white/diagram backgrounds, big top captions, stage zone, slow camera only, review.py).

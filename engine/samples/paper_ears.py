@@ -10,6 +10,7 @@ from paper import *
 from paper import _solve
 
 FPS = 30
+TITLE = 'Why_Do_Your_Ears_Pop'  # output file name
 OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
 LINES = [
     "Your ears pop on a plane. But what is actually popping?",
@@ -463,7 +464,7 @@ def _part(k):
     n = int(T * FPS); a, b = (0, n // 2) if k == 0 else (n // 2, n)
     path = f'{OUT}/part{k}.mp4'
     p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{H}', '-r', str(FPS),
-                          '-i', '-', '-c:v', 'libx264', '-crf', '19', '-preset', 'medium', '-pix_fmt', 'yuv420p', path], stdin=subprocess.PIPE)
+                          '-i', '-', '-c:v', 'libx264', '-crf', '24', '-preset', 'medium', '-tune', 'grain', '-pix_fmt', 'yuv420p', path], stdin=subprocess.PIPE)
     s = skia.Surface(W, H); c = s.getCanvas()
     for i in range(a, b):
         c.resetMatrix(); frame(c, i / FPS)
@@ -475,6 +476,7 @@ def _part(k):
 
 if __name__ == '__main__':
     print('duration', round(T, 1))
+    if not 60 <= T <= 90: print('WARNING: length must be 60-90 s (Dean)')
     if sys.argv[2] == 'stills':
         from PIL import Image
         times = [t0 + min(2.9, ((CARDS[n + 1][0] if n + 1 < len(CARDS) else T) - t0) * 0.8) for n, (t0, _) in enumerate(CARDS)]
@@ -492,5 +494,5 @@ if __name__ == '__main__':
         with open(f'{OUT}/list.txt', 'w') as f: f.writelines(f"file '{p}'\n" for p in parts)
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', f'{OUT}/list.txt', '-i', f'{OUT}/mix.wav',
                         '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000',
-                        '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', f'{OUT}/Why_Do_Your_Ears_Pop_Paper.mp4'], check=True)
+                        '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', f'{OUT}/{TITLE}.mp4'], check=True)
         print('done')
