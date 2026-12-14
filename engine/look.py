@@ -244,6 +244,124 @@ def person(c, x, y, t, s=1.0, expr='neutral', prev='neutral', k=1.0, look=(0.0, 
     c.restore(); c.restore()
 
 
+# ---------------- hands and arms ----------------
+# Hand space: wrist at (0, 0), fingers point up (-y), thumb on the left; about 320 units long at s=1 (matches person at s=1).
+# A finger is (base, bend, tip, r_base, r_tip). 'body' fingers are fused with the palm into one silhouette, 'over' lie on top.
+HAND = {
+    'open': dict(
+        body=[((-62, -150), (-72, -240), (-86, -300), 31, 24), ((-18, -165), (-20, -270), (-22, -340), 32, 25),
+              ((28, -160), (34, -260), (42, -322), 31, 24), ((68, -140), (82, -212), (98, -262), 28, 21),
+              ((-50, -60), (-128, -96), (-152, -186), 44, 26)],
+        over=[], creases=[((-64, -88), (-30, -104))], anchor=(-22, -340)),
+    'point': dict(
+        body=[((-46, -150), (-50, -270), (-52, -356), 33, 25)],
+        over=[((-2, -196), (8, -162), (10, -124), 33, 28), ((40, -184), (52, -150), (52, -112), 31, 27),
+              ((76, -160), (90, -130), (86, -96), 28, 23), ((-72, -52), (-112, -132), (-6, -134), 40, 24)],
+        creases=[], anchor=(-52, -356)),
+    'fist': dict(
+        body=[],
+        over=[((-46, -200), (-52, -166), (-46, -122), 34, 29), ((2, -210), (2, -172), (4, -124), 34, 29),
+              ((47, -200), (52, -166), (50, -120), 32, 27), ((84, -174), (92, -144), (86, -108), 27, 23),
+              ((-70, -52), (-116, -136), (-6, -116), 41, 24)],
+        creases=[], anchor=(0, -200)),
+    'pinch': dict(  # thumb and index tips close around whatever sits at the anchor (a nose, a pin, a seed)
+        body=[],
+        over=[((70, -142), (98, -138), (90, -94), 27, 22), ((44, -160), (82, -156), (68, -102), 30, 25),
+              ((14, -172), (62, -176), (40, -112), 32, 26), ((-6, -158), (36, -258), (2, -312), 37, 23),
+              ((-58, -70), (-146, -180), (-76, -290), 44, 24)],
+        creases=[], anchor=(-37, -301)),
+}
+SKIN = ('#ffd2ad', '#eba67c', '#a65f49')
+
+
+def tube(p0, p1, p2, r0, r1, bulge=0.07, n=20):
+    """Rounded, tapering limb along a quadratic curve as one path."""
+    pts = []
+    for i in range(n + 1):
+        u = i / n; a, b, d = (1 - u) ** 2, 2 * u * (1 - u), u * u
+        x, y = a * p0[0] + b * p1[0] + d * p2[0], a * p0[1] + b * p1[1] + d * p2[1]
+        tx = 2 * (1 - u) * (p1[0] - p0[0]) + 2 * u * (p2[0] - p1[0]); ty = 2 * (1 - u) * (p1[1] - p0[1]) + 2 * u * (p2[1] - p1[1])
+        ln = math.hypot(tx, ty) or 1.0
+        pts.append((x, y, tx / ln, ty / ln, lerp(r0, r1, u) * (1 + bulge * math.exp(-((u - 0.5) / 0.13) ** 2))))
+    outline = [(x - ty * r, y + tx * r) for x, y, tx, ty, r in pts]
+    for k, (x, y, tx, ty, r) in ((1, pts[-1]), (-1, pts[0])):  # round caps at the tip, then at the base
+        h = math.atan2(ty, tx)
+        for i in range(1, 12):
+            a = h + math.pi / 2 - math.pi * i / 12 + (0 if k > 0 else math.pi)
+            outline.append((x + math.cos(a) * r, y + math.sin(a) * r))
+        if k > 0: outline += [(x + ty * r, y - tx * r) for x, y, tx, ty, r in reversed(pts)]
+    p = skia.Path(); p.moveTo(*outline[0])
+    for q in outline[1:]: p.lineTo(*q)
+    p.close()
+    return p
+
+
+def hand_point(pose, x, y, s=1.0, rot=0.0, mirror=False, local=None):
+    """World position of a hand-space point (default: the pose anchor) for a hand whose wrist is at (x, y)."""
+    lx, ly = HAND[pose]['anchor'] if local is None else local
+    lx *= -s if mirror else s; ly *= s
+    a = math.radians(rot)
+    return (x + lx * math.cos(a) - ly * math.sin(a), y + lx * math.sin(a) + ly * math.cos(a))
+
+
+def wrist_for(pose, ax, ay, s=1.0, rot=0.0, mirror=False):
+    """Where the wrist has to be so that the pose anchor lands on (ax, ay)."""
+    dx, dy = hand_point(pose, 0, 0, s, rot, mirror)
+    return (ax - dx, ay - dy)
+
+
+def hand(c, x, y, s=1.0, pose='open', rot=0.0, mirror=False, skin=SKIN, rim='#ffe4cc', nails=True):
+    """Draw a hand with its wrist at (x, y). rot in degrees (0 = fingers up)."""
+    P_ = HAND[pose]
+    c.save(); c.translate(x, y); c.rotate(rot); c.scale(-s if mirror else s, s)
+    lx = 1.0 if mirror else -1.0  # keep the key light on the screen's left
+    palm = skia.Path()
+    palm.moveTo(-52, 30); palm.cubicTo(-66, -40, -92, -80, -80, -148); palm.cubicTo(-40, -200, 50, -196, 90, -142)
+    palm.cubicTo(100, -82, 68, -40, 52, 30); palm.close()
+    whole = palm
+    for f in P_['body']:
+        whole = skia.Op(whole, tube(*f), skia.PathOp.kUnion_PathOp)
+    shaded(c, whole, *skin, rim=rim, depth=26, lx=lx)
+
+    def nail(f):
+        p0, p1, p2, r0, r1 = f
+        a = math.degrees(math.atan2(p2[1] - p1[1], p2[0] - p1[0]))
+        c.save(); c.translate(*p2); c.rotate(a)
+        r = skia.Rect(-r1 * 1.15, -r1 * 0.56, r1 * 0.55, r1 * 0.56)
+        c.drawRoundRect(r, r1 * 0.55, r1 * 0.55, P(color=col('#ffe6dc', 150)))
+        c.drawRoundRect(r, r1 * 0.55, r1 * 0.55, P(color=col(skin[2], 110), stroke=3))
+        c.restore()
+
+    line_p = P(color=col(skin[2], 190), stroke=7); line_p.setStrokeCap(skia.Paint.kRound_Cap)
+    for a, b in P_['creases']:
+        c.drawLine(a[0], a[1], b[0], b[1], line_p)
+    if nails and pose in ('open', 'point'):
+        for f in P_['body']: nail(f)
+    for i, f in enumerate(P_['over']):
+        path = tube(*f)
+        shaded(c, path, *skin, rim=rim, depth=17, lx=lx)
+        c.drawPath(path, P(color=col(skin[2], 90), stroke=3))
+        if nails and pose == 'pinch' and i == len(P_['over']) - 1: nail(f)  # thumb nail
+    c.restore()
+
+
+def gesture(c, pose, ax, ay, elbow, s=1.0, rot=None, mirror=False, shirt=('#3fc6c0', '#1c8f9c', '#0d4d63'),
+            skin=SKIN):
+    """Forearm + hand + cuff, with the pose anchor (fingertip, pinch point) on (ax, ay). Draw after person().
+    elbow = where the sleeve starts; put it low, near the bottom of the torso. rot None = follow the forearm."""
+    if rot is None:
+        rot = math.degrees(math.atan2(ax - elbow[0], elbow[1] - ay))
+    wx, wy = wrist_for(pose, ax, ay, s, rot, mirror)
+    dx, dy = wx - elbow[0], wy - elbow[1]; ln = math.hypot(dx, dy) or 1.0; dx, dy = dx / ln, dy / ln
+    sleeve = tube(elbow, ((elbow[0] + wx) / 2, (elbow[1] + wy) / 2), (wx, wy), 96 * s, 62 * s, bulge=0.0)
+    shaded(c, sleeve, *shirt, rim='#ffe4cc', depth=26)
+    hand(c, wx, wy, s, pose, rot, mirror, skin=skin)
+    c.save(); c.translate(wx, wy); c.rotate(math.degrees(math.atan2(dx, -dy)))
+    cuff = skia.Path(); cuff.addRoundRect(skia.Rect(-70 * s, -36 * s, 70 * s, 34 * s), 30 * s, 30 * s)
+    shaded(c, cuff, shirt[1], shirt[2], shirt[2], rim='#ffe4cc', depth=12)
+    c.restore()
+
+
 # ---------------- "look here": mark the part that is being talked about ----------------
 def highlight(c, path, t, age=1.0, hexcol='#8dff9e', width=12.0, fill=60, behind=()):
     """Glowing pulsing outline + light tint on `path`. age = seconds since the word was spoken (pop in).
