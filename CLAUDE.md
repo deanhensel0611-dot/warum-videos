@@ -145,3 +145,7 @@ Runs in every daily run without asking Dean. Needs his Mac on with the Claude de
 - TikTok-Zeitzonenfeld: anklicken, cmd+a, „New York“ tippen (Backspace allein reicht nicht).
 - TikTok 2026-12-14 geplant und in der Liste geprüft (New York): ep_102 12-14 13:00, ep_103 12-14 18:00, ep_104 12-14 21:00, ep_105 12-15 07:00. Nächster freier Slot: 12-15 13:00.
 - 2026-12-14 23:20 JST: ep_101 (no whoosh) uploaded and scheduled (IQxM3wHcDPs, 12-14 18:00 New York). Nothing left to retry; the "ep_101 still missing" line above is done.
+
+## 2026-12-14: Ohren-Video ersetzt
+- Die Papier-Version „Why Do Your Ears Pop on a Plane?“ (mpYHbQzsmu4) ist auf YouTube für 12-14 18:00 New York geplant (Deans Wunsch). Die alten gezeichneten Kopien IQxM3wHcDPs und oCYQ2CA_Zh0 stehen auf privat (nicht gelöscht). ep_101 nicht erneut hochladen.
+- Media-Repo `v/why_do_ears_pop_paper.mp4` löschen, sobald das Video öffentlich ist.
