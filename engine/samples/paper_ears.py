@@ -25,6 +25,8 @@ LINES = [
     "So during landing, swallow often, or chew gum.",
     "Or pinch your nose, close your mouth, and blow very gently.",
     "With a cold, the tube can swell shut. If it keeps hurting for days, see a doctor.",
+    "So remember: a pocket of air, a thin tube, and pressure that has to match.",
+    "Often, one good swallow is all it takes to let the air through.",
     "So that pop is just your ear catching up with the sky. Follow for more.",
 ]
 voice = [lib.tts(x, f'{OUT}/v{i}.wav', speed=0.94) for i, x in enumerate(LINES)]
@@ -64,7 +66,9 @@ ACT = Acting([
     (S[10], 'pointup', 'smile', F), (at(10, 0.55), 'open', 'neutral', F),
     (S[11] - 0.1, 'pinch', 'neutral', F), (at(11, 0.62), 'pinch', 'think', F), (at(11, 0.85), 'stop', 'smile', F),
     (S[12], 'shrug', 'think', F), (at(12, 0.3), 'small', 'wince', F), (at(12, 0.66), 'pointup', 'neutral', F),
-    (S[13], 'open', 'smile', F), (at(13, 0.45), 'point', 'wow', UP), (at(13, 0.78), 'wow', 'smile', F),
+    (S[13], 'pointup', 'neutral', F), (at(13, 0.5), 'small', 'think', F),
+    (S[14], 'open', 'smile', F), (at(14, 0.5), 'point', 'wow', UP),
+    (S[15], 'open', 'smile', F), (at(15, 0.45), 'point', 'wow', UP), (at(15, 0.78), 'wow', 'smile', F),
 ])
 
 # layouts: presenter (x, y, scale) around (540, 1920), card (centre y, scale), caption y
@@ -72,7 +76,7 @@ LAYOUT = {'split': ((540, 1865, 1.0), (615, 1.0), 1085), 'host': ((540, 1950, 1.
           'card': ((540, 2760, 1.0), (850, 1.2), 1440)}
 CUTS = [(0.0, 'split'), (at(0, 0.55), 'host'), (S[1], 'split'), (at(3, 0.0), 'card'), (at(4, 0.42), 'split'),
         (S[7], 'card'), (S[8], 'split'), (at(8, 0.58), 'card'), (at(8, 0.8), 'split'), (S[11] - 0.15, 'host'),
-        (S[12], 'split'), (S[13], 'split')]
+        (S[12], 'split'), (S[13], 'split'), (S[15], 'split')]
 
 
 def layout(t):
@@ -342,19 +346,39 @@ def c_doctor(c, t, age):
     frame_card(c, '#d9c8e0', 67, inner)
 
 
+def c_recap(c, t, age):
+    def inner():
+        for i, (s_, y, when, colr) in enumerate((('pocket of air', 420, at(13, 0.18) - S[13], '#3d5a80'), ('thin tube', 610, at(13, 0.45) - S[13], '#b4485a'),
+                                                 ('matching pressure', 800, at(13, 0.68) - S[13], '#2f6f6a'))):
+            k = ease_back(clamp((age - when) / 0.3), 2)
+            if k <= 0: continue
+            c.save(); c.translate(540, y); c.rotate((-2, 1.5, -1)[i]); c.scale(k, k)
+            sheet(c, rect(-340, -76, 340, 76, 3, 320 + i), CREAM, 12)
+            sheet(c, oval(-262, 0, 50, 50, 1.5, 324 + i), colr, 6)
+            text(c, str(i + 1), -262, 22, 62, CREAM); text(c, s_, 55, 20, 52, INK); c.restore()
+    frame_card(c, '#e8b7a0', 70, inner)
+
+
+def c_swallow(c, t, age):
+    op = ease_back(clamp((age - 1.0) / 0.3), 2.0)
+    ear(c, t, bulge=0.7 * (1 - clamp(op)), open_=max(0.0, op), seed=113)
+    strip(c, 'one swallow', 390, 390, 58, ease_back(clamp((age - 0.3) / 0.3)), -3, seed=330)
+    label(c, 'air gets through', 400, 910, 690, 860, age - 1.4, 331, 44)
+
+
 def c_outro(c, t, age):
     def inner():
         sky(c, t)
         plane(c, 540 + 40 * math.sin(t * 0.8), 620 - 30 * clamp(age / 4), 0.9, -10)
         burst(c, 320, 420, 'pop', 64, ease_back(clamp((age - 0.5) / 0.25), 2.6), seed=270)
-        k = ease_back(clamp((t - at(13, 0.76)) / 0.3), 2.4)
+        k = ease_back(clamp((t - at(15, 0.76)) / 0.3), 2.4)
         strip(c, '+ Follow', 540, 880, 90, k * (1 + 0.03 * math.sin(t * 8)), -2, bg=TERRA, fg=CREAM, seed=271)
     frame_card(c, '#8fc3dd', 68, inner)
 
 
 CARDS = [(0.0, c_plane), (S[1] - 0.1, c_ear1), (S[2] - 0.1, c_cabin), (S[3] - 0.1, c_push), (S[4] - 0.05, c_bend),
          (S[5] - 0.1, c_divers), (S[6] - 0.1, c_tube), (S[7] - 0.1, c_pencil), (S[8] - 0.1, c_open), (S[9] - 0.1, c_up), (S[10] - 0.1, c_tips), (S[11] - 0.15, c_pinch),
-         (S[12] - 0.1, c_cold), (at(12, 0.55), c_doctor), (S[13] - 0.1, c_outro)]
+         (S[12] - 0.1, c_cold), (at(12, 0.55), c_doctor), (S[13] - 0.1, c_recap), (S[14] - 0.1, c_swallow), (S[15] - 0.1, c_outro)]
 BADGES = [(S[2], S[6], 1), (S[6], S[10], 2), (S[10], S[13], 3)]  # problem, tube, fix
 
 
@@ -413,7 +437,7 @@ def frame(c, t):
     captions(c, t, capy)
 
 
-# ---------------- sound: voice + paper foley, no music ----------------
+# ---------------- sound: voice + paper taps, ding, chime; no music, no sweeps ----------------
 def soundtrack():
     mix = speech.copy()
     a, b = int(at(4, 0.43) * SR), int(at(4, 0.66) * SR)  # "sounds go muffled": the voice goes muffled too
@@ -423,19 +447,15 @@ def soundtrack():
         i = int(max(0, when) * SR); e = min(len(mix), i + len(x))
         if e > i: mix[i:e] += x[:e - i] * gain
     for n, (t0, _) in enumerate(CARDS):
-        if n: put(t0 - 0.02, slide(0.34), 0.17)
-        put(t0 + 0.34, tap(), 0.22)
-    for k in ACT.keys[1:]: put(k[0] + 0.04, rustle(), 0.05)
-    for w in (S[1] + 0.4, S[1] + 1.3, at(6, 0.1) + 0.5, at(7, 0.72), at(10, 0.35), at(10, 0.62), at(11, 0.34), at(11, 0.68), at(12, 0.6), at(12, 0.67), at(13, 0.76)):
+        put(t0 + 0.34, tap(), 0.2)  # the card lands; travel and gestures are silent
+    for w in (S[1] + 0.4, S[1] + 1.3, at(6, 0.1) + 0.5, at(7, 0.72), at(10, 0.35), at(10, 0.62), at(11, 0.34), at(11, 0.68), at(12, 0.6), at(12, 0.67), at(15, 0.76)):
         put(w, tap(), 0.15)
-    for a_, _, _ in BADGES: put(a_, rustle(0.3), 0.14)
-    put(POP, pop(), 0.55); put(at(4, 0.8), tap(), 0.45); put(at(13, 0.04) + 0.5, pop(), 0.22)
-    for t0, dur in ((0.0, S[1]), (S[2], S[3] - S[2]), (S[13], T - S[13])):  # aircraft cabin hum under the plane pictures
+    for a_, _, _ in BADGES: put(a_ + 0.1, tap(), 0.14)
+    put(POP, pop(), 0.55); put(POP + 0.06, lib.sfx('ding'), 0.14); put(at(4, 0.8), tap(), 0.45); put(at(15, 0.04) + 0.5, pop(), 0.22)
+    for t0, dur in ((0.0, S[1]), (S[2], S[3] - S[2]), (S[15], T - S[15])):  # aircraft cabin hum under the plane pictures
         n = int(SR * dur); env = np.minimum(1, np.minimum(np.arange(n), np.arange(n)[::-1]) / (SR * 0.5))
         put(t0, norm(band(rng.standard_normal(n), 45, 320)) * env, 0.028)
-    for off, f_ in ((0.0, 523.25), (0.16, 783.99)):  # soft wooden two-note sign-off
-        n = np.arange(int(SR * 0.6)) / SR
-        put(at(13, 0.93) + off, (np.sin(2 * np.pi * f_ * n) + 0.2 * np.sin(2 * np.pi * f_ * 4 * n) * np.exp(-n * 30)) * np.exp(-n * 9), 0.11)
+    put(at(15, 0.9), lib.sfx('chime'), 0.14)
     mix += norm(band(rng.standard_normal(len(mix)), 60, 900)) * 0.005
     lib.write_wav(f'{OUT}/mix.wav', mix / max(1.0, np.abs(mix).max()))
 
