@@ -348,7 +348,7 @@ def c_doctor(c, t, age):
 
 def c_recap(c, t, age):
     def inner():
-        for i, (s_, y, when, colr) in enumerate((('pocket of air', 420, at(13, 0.18) - S[13], '#3d5a80'), ('thin tube', 610, at(13, 0.45) - S[13], '#b4485a'),
+        for i, (s_, y, when, colr) in enumerate((('pocket of air', 420, 0.15, '#3d5a80'), ('thin tube', 610, at(13, 0.45) - S[13], '#b4485a'),
                                                  ('matching pressure', 800, at(13, 0.68) - S[13], '#2f6f6a'))):
             k = ease_back(clamp((age - when) / 0.3), 2)
             if k <= 0: continue
