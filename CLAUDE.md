@@ -150,3 +150,10 @@ Runs in every daily run without asking Dean. Needs his Mac on with the Claude de
 ## 2026-12-14: Ohren-Video ersetzt
 - Die Papier-Version „Why Do Your Ears Pop on a Plane?“ (mpYHbQzsmu4) ist auf YouTube für 12-14 18:00 New York geplant (Deans Wunsch). Die alten gezeichneten Kopien IQxM3wHcDPs und oCYQ2CA_Zh0 stehen auf privat (nicht gelöscht). ep_101 nicht erneut hochladen.
 - Media-Repo `v/why_do_ears_pop_paper.mp4` löschen, sobald das Video öffentlich ist.
+
+## Erfahrungen (2026-12-15, Tageslauf ep_106 Grillen, Look v3)
+- YouTube tf-FhlZvZpA geplant 12-15 14:00 New York (= 12-16 04:00 JST); TikTok geplant 12-16 13:00 New York (12-15 war dort schon mit ep_105 belegt).
+- Neue Folge aus der Vorlage: allgemeine Teile (Kopf, `label`, `burst`, `cards`, `frame`, Render) übernehmen, nur Text, `ACT`, `CUTS`, Karten und Ton neu schreiben (siehe `ep_106_how_do_crickets_chirp.py`). Die `stills`-Ausgabe fasst nur 16 Bilder.
+- Geste `small` sieht wie verschränkte Hände aus → nicht benutzen. `shrug`/`wow`/`open` werden im `host`-Layout (Skala 1,3) am Rand abgeschnitten → dort `pointup`/`rest`/`think`. `card`-Layout lässt das untere Drittel leer → `split`.
+- Die TikTok-Beiträgeliste ist virtualisiert: beim Scrollen die „GMT“-Zeilen einsammeln, `innerText` am Ende zeigt nicht alles.
+- TTS-Lautheit nach dem Rendern −14,9 LUFS → +1 dB mit Limiter (Video kopieren) = −14,2.
