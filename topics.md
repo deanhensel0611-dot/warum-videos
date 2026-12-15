@@ -108,7 +108,7 @@ Add new ideas at the bottom. Pick only questions with a clear, well-established 
 - [x] Why does your stomach growl? (ep_103)
 - [x] Why do we get dizzy after spinning? (ep_104)
 - [x] Why does your foot fall asleep? (ep_105)
-- [ ] How do noisy crickets chirp with their wings?
+- [x] How do noisy crickets chirp with their wings? → ep_106_how_do_crickets_chirp
 - [ ] Why does a mint make your mouth feel cold?
 - [ ] How do flies walk on the ceiling?
 - [ ] Why is the night sky dark?
