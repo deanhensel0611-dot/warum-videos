@@ -3,13 +3,33 @@ name: shorts-style
 description: Visual and motion rules for Little Why Lab science shorts, learned from high-view niche videos (cited by video and second). Use when writing, checking or restyling an episode, and in the daily style research.
 ---
 
-# Little Why Lab – visual style (look v2)
+# Little Why Lab – visual style (current: look v3 paper collage)
 
 Learn principles, never copy characters, designs, scripts or music from other creators.
+
+## Look v3 (current since 2026-12-14) – rules
+Code: `engine/paper.py`, template `engine/samples/paper_ears.py`. Where the v2 parts below disagree, this section wins.
+- V1. Nothing freezes: `idle(c, t)` before `presenter` (slow sway), `boil(t, n)` on each card (stop-motion re-placing, 8 fps).
+  [P1 0 % still samples]
+- V2. The feeling shows outside the face too: call `accents(c, t, st)` right after `presenter` (dashes = surprise, drops =
+  worry, "?" = thinking; neutral/smile/yawn draw nothing). Choose `Acting` faces so this has a reason. [P1 1.0–26 s]
+- V3. Colour mood at turning points only, 2–3 per video: `wash(c, colour, t, start, end)` right after the background, with a
+  paper slide on its start. Terracotta `#b9503c` = the problem/pain, teal `#2f6f6a` = the aha, blue `#3d5a80` = warning.
+  Never more than ~6 s each. [P1 20 s; K7 7 s vs 16 s]
+- V4. Card on top, caption in the middle, presenter below; one key word per caption in terracotta; numbered badge for
+  steps. [P1 2.5–26 s]
+- Targets: `motion.py` bigChanges ≥ 12 per 60 s, nearlyStill ≤ 10 % of samples (ears sample now 15 and 9 %).
+- Open: card-only layout leaves the lower third empty; some cards stay half empty for >1 s (pinch and tips list);
+  presenter never leaves the centre (P1 moves to one side at 16–18 s).
 
 ## Sources studied (stills + frame-difference measurement; audio not analysed)
 | ID | Video | Views when studied | Big picture changes | Nearly still |
 |----|-------|--------------------|---------------------|--------------|
+| P1 | Dean's approved paper-style reference, "How People Make These Animated Videos With Claude" /shorts/6xhyB8Hlznc (2026-12-15) | 0.28 M | 9 in 48 s | 0 % |
+| K7 | Kurzgesagt, "The Deadliest Thing in Your Kitchen" /shorts/2cK8l5Yg5w8 (2026-12-15) | 5.4 M | 43 in 67 s | 11 % |
+| Z9 | Zack D. Films, "Why Moms Are So Good At Finding Things" /shorts/xgrfQMgRBw0 (2026-12-15) | 5.7 M | 96 in 43 s | 0 % |
+| ours | v3 ears sample before 2026-12-15 | – | 4 in 62 s | 27 % |
+| ours | v3 ears sample after 2026-12-15 | – | 15 in 62 s | 9 % |
 | S1 | Zack D. Films, "Why This Hiccup Trick Might Work" youtube.com/shorts/hcahsvfK6W4 | 2.7 M | not measured | not measured |
 | S2 | Zack D. Films, "What Makes Tornadoes So Dangerous" /shorts/cR9b05Eykug | 2.5 M | 56 in 36 s | 0 % |
 | S3 | Kurzgesagt, "Dust Is Not What You Think" /shorts/YqAI0oqtt7w | 3.1 M | 38 in 60 s | 3 % |
@@ -24,7 +44,7 @@ Learn principles, never copy characters, designs, scripts or music from other cr
 | ours | v2 sample (knuckle, 21 s), 2026-12-13 | – | 11 in 21 s | 0 % |
 | ours | old look, ep_094–097 | – | 4–8 per 62–67 s | 27–58 % |
 
-## Rules
+## Older general rules (from v2; 1, 9 and the cut pace do not apply to the paper look)
 1. Full-bleed world in every shot. No white or empty gradient background, no small object floating in the middle. [S1 0.3–25.0 s; S3 6.4 s]
 2. Start in the middle of an action, no intro. The first shot is a close-up of that action: the hands or object doing it
    fill most of the frame (at least 60 % of the width). No wide establishing shot (a plane in the sky) as the opener.
@@ -44,36 +64,18 @@ Learn principles, never copy characters, designs, scripts or music from other cr
    place; never with cones, sticks or floating shapes. [S8 0.2–3.0 s, 8.5 s, 20 s; S9 78 s]
 
 ## Checklist before rendering / before posting
-- [ ] Every shot passes rules 1, 5, 6, 8 (look at the preview stills at full size).
-- [ ] No two neighbouring shots with the same framing.
-- [ ] `python3 engine/motion.py video.mp4`: bigChanges ≥ 25 per 60 s and nearlyStill ≤ 10 % of samples.
+- [ ] Preview stills checked at full size; accents and washes cover no caption, badge or hand.
+- [ ] `python3 engine/motion.py video.mp4` meets the v3 targets above.
 - [ ] Captions never cover the key object; nothing important in the right 150 px / bottom 300 px.
 - [ ] Facts checked; nothing scary; no third-party characters or brands.
 
-## How to build it
-- Toolkit: `engine/look.py` (bokeh_plate, plate, camera, shaded, speckle, motes, glow, caption_small, sticker, overlay_plate,
-  person, highlight, flow_arrows).
-- `person(c, x, y, t, s=1.2, expr='surprised', prev='neutral', k=prog(t, t0, 0.22), look=(0.7, 0.8))`: adult bust, head centre
-  at (x, y). Expressions: neutral, surprised, thinking, worried, wince, yawn, aha. It blinks and breathes by itself.
-  `skin` / `hair` / `shirt` take (light, base, dark) triples; one hair shape so far. Hands: `gesture` (below). Rule 12 does not
-  mean every topic needs him: no person in topics where he would be decoration (planets, deep sea).
-- `gesture(c, pose, ax, ay, elbow, s, rot, mirror, shirt=...)`: forearm + hand + cuff, drawn after `person`. Poses
-  `open`, `point`, `fist`, `pinch`; (ax, ay) = fingertip / pinch point; put `elbow` low (about y + 850 from the head).
-  Pinch on the nose: (x + 8, y + 80 + sin(t*2.1)*5), elbow (x + 330, y + 880), rot -32, mirror=True, person s=1.05.
-  Animate by easing (ax, ay) in over ~0.4 s. `hand(...)` alone draws just the hand (wrist position).
-- `highlight(c, path, t, age, behind=[front_paths])` and `flow_arrows(c, path, t, age)`; `age` = seconds since the word was spoken.
-- Reference: `engine/samples/look_v2_knuckle.py` (shot list, cuts, punch on cut).
-- Production episode = module in `engine/episodes/` with `EPISODE` (scenes with `name`, `draw=None`, `lines`, `sfx_fn`, `tail`)
-  plus `def frame(c, t, timeline)` drawing in 1080x1920 space. `timeline[i]` has `D` and `cues[j]['start']` (seconds inside
-  scene i). `run.py <ep> <out> preview` writes 4 stills per scene, `render` writes 1440x2560/60 fps. `review.py` does not
-  apply to v2 episodes – use the preview stills and `motion.py`.
-
-## Production notes (2026-12-13)
-- Write v2 episodes with `engine/v2.py`: `SHOTS` list + `make_frame(...)`; captions are chunks split by `|`.
-  Check with `python3 engine/v2.py <module> <out_dir>` (contact sheet, one still per shot) after `run.py ... audio`.
-- Keep tags above world y≈1300 or they collide with the captions; zoomed shots need their own tag positions.
-
 ## Learning log (newest first; max. 2 changes per day)
+- 2026-12-15 (research run, first on v3): added (1) life: `boil`, `idle`, `accents`, and (2) colour `wash` at turning points;
+  template `paper_ears.py` uses both. Checked on full-size stills and a full 62 s render; not yet in a posted video.
+  Seen, not yet rules: K7 opens with a title banner held over 2.5 s while the objects change every ~1 s, and shows amounts
+  as repeated icons (7 s); Z9 opens from inside the fridge looking out (0.2 s). Windsor: reads paused (two accounts on a
+  one-account plan), so no comparison with our videos (unsicher).
+- 2026-12-13/14 entries below describe the retired v2 look (`look.py`, `v2.py`, `props_v2.py`; old episodes still use them).
 - 2026-12-14 (research run): added hands and forearms (`hand`, `gesture`, rule 14) and sharpened rule 2 (opening
   close-up). Checked on stills (ep_101 pinch shot before/after), not yet in a posted video. Seen, not yet a rule: S9
   changes one object in place (lake drains and turns red, 3–6 s) instead of cutting. S10 reaches 1.5 M almost without

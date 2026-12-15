@@ -191,7 +191,7 @@ class Acting:
             arms.append(((lerp(w0[0], w1[0], u), lerp(w0[1], w1[1], u)), pose, lerp(r0, r1, u)))
         f0, f1 = self.FACE[prev[2]], self.FACE[cur[2]]
         return dict(arms=arms, brow=lerp(f0[0], f1[0], us), worry=lerp(f0[1], f1[1], us), lid=lerp(f0[2], f1[2], us),
-                    face=cur[2], gaze=(lerp(prev[3][0], cur[3][0], us), lerp(prev[3][1], cur[3][1], us)))
+                    face=cur[2], age=t - cur[0], gaze=(lerp(prev[3][0], cur[3][0], us), lerp(prev[3][1], cur[3][1], us)))
 
 
 def presenter(c, t, st, talk):
@@ -254,6 +254,52 @@ def presenter(c, t, st, talk):
         wr, pose, hr = st['arms'][n]
         arm(c, side, (wr[0], wr[1] + breathe * 0.4), pose, hr)
 
+
+# ---------------- life and mood (added 2026-12-15) ----------------
+def boil(t, seed=0, amp=2.4, rot=0.35, fps=8):
+    """Stop-motion "boil": (dx, dy, degrees) that change `fps` times a second, like a piece re-placed by hand."""
+    r = random.Random(int(t * fps) * 131 + seed)
+    return r.uniform(-amp, amp), r.uniform(-amp, amp), r.uniform(-rot, rot)
+
+def idle(c, t):
+    """Weight shift of the presenter (design space, before presenter()): slow sway around the hips plus boil."""
+    dx, dy, r = boil(t, 5, 1.6, 0.25)
+    c.translate(540 + dx + math.sin(t * 0.9) * 12, 2100 + dy)
+    c.rotate(math.sin(t * 0.9 + 0.6) * 1.3 + r); c.translate(-540, -2100)
+
+def accents(c, t, st):
+    """Cut-paper emotion marks round the head, call right after presenter() in the same transform.
+    wow = burst of dashes, wince = sweat drops, think = question mark; other faces draw nothing."""
+    face_, age = st['face'], st['age']
+    k = ease_back(clamp((age - 0.08) / 0.24), 2.6)
+    if face_ not in ('wow', 'wince', 'think') or k <= 0: return
+    dx, dy, r = boil(t, 17, 2.5, 3.0, 6)
+    if face_ == 'wow':
+        for i, a in enumerate((-166, -142, -38, -14)):
+            c.save(); c.translate(540 + dx, 1400 + dy); c.rotate(a + r * (-1) ** i)
+            r0 = 222 + (i % 2) * 16; ln = (66 - (i % 3) * 8) * k
+            sheet(c, jag([(r0, -8), (r0 + ln, -15), (r0 + ln, 15), (r0, 8)], 1.2, 14, 600 + i), TERRA, 5)
+            c.restore()
+    elif face_ == 'wince':
+        for i, (x, y, s_) in enumerate(((738, 1222, 0.9), (796, 1284, 0.62), (342, 1232, 0.72))):
+            fall = ((age * 0.9 + i * 0.31) % 1.0) * 26
+            c.save(); c.translate(x + dx, y + fall); c.rotate(-24 if x > 540 else 24); c.scale(s_ * k, s_ * k)
+            drop = skia.Path(); drop.moveTo(0, -52); drop.cubicTo(14, -22, 34, -4, 34, 16); drop.cubicTo(34, 62, -34, 62, -34, 16)
+            drop.cubicTo(-34, -4, -14, -22, 0, -52); drop.close()
+            sheet(c, drop, '#6fb3d6', 6); c.drawOval(skia.Rect(-20, 8, -6, 32), P(color=col('#ffffff', 170)))
+            c.restore()
+    else:
+        c.save(); c.translate(790 + dx, 1250 + dy); c.rotate(10 + r * 2); c.scale(k, k)
+        sheet(c, oval(0, 0, 64, 64, 2, 620), CREAM, 8); text(c, '?', 0, 32, 92, TERRA); c.restore()
+
+def wash(c, hexcol, t, t0, t1, seed=700):
+    """Mood change: a coloured torn sheet shoots up behind everything at t0 and drops away at t1. Draw right after BG."""
+    k = ease_out(clamp((t - t0) / 0.26)) - ease_in_out(clamp((t - t1) / 0.3))
+    if k <= 0.001: return
+    y = lerp(H + 40, -70, k) + boil(t, seed, 2, 0)[1]
+    sheet(c, jag([(20, y), (W - 20, y + 12), (W - 20, H + 120), (20, H + 120)], 9, 18, seed), '#f8f5ee', 14, 90)
+    inner = jag([(30, y + 18), (W - 30, y + 30), (W - 30, H + 120), (30, H + 120)], 6, 20, seed + 1)
+    sheet(c, inner, hexcol, 0)
 
 # ---------------- paper foley (all noise based, no music) ----------------
 rng = np.random.default_rng(7)

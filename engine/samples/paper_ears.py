@@ -381,6 +381,8 @@ CARDS = [(0.0, c_plane), (S[1] - 0.1, c_ear1), (S[2] - 0.1, c_cabin), (S[3] - 0.
          (S[5] - 0.1, c_divers), (S[6] - 0.1, c_tube), (S[7] - 0.1, c_pencil), (S[8] - 0.1, c_open), (S[9] - 0.1, c_up), (S[10] - 0.1, c_tips), (S[11] - 0.15, c_pinch),
          (S[12] - 0.1, c_cold), (at(12, 0.55), c_doctor), (S[13] - 0.1, c_recap), (S[14] - 0.1, c_swallow), (S[15] - 0.1, c_outro)]
 BADGES = [(S[2], S[6], 1), (S[6], S[10], 2), (S[10], S[13], 3)]  # problem, tube, fix
+# colour mood at the turning points only (start, end, colour): the hurt, the pop, the warning
+WASHES = [(at(4, 0.42), S[5] - 0.15, '#b9503c'), (POP, S[9] - 0.15, '#2f6f6a'), (S[12], S[13] - 0.15, '#3d5a80')]
 
 
 def cards(c, t, cy, sc):
@@ -389,8 +391,9 @@ def cards(c, t, cy, sc):
         if not (t0 - 0.05 <= t <= t1 + 0.34): continue
         k = ease_back(clamp((t - t0) / 0.42), 1.5) if n else 1.0; out = ease_in_out(clamp((t - t1) / 0.34))
         rot = random.Random(n + 3).uniform(-2.0, 2.0)
+        bx, by, br = boil(t, n)
         c.save()
-        c.translate(540 - 1300 * out, cy - 1100 * (1 - k)); c.rotate(rot + (1 - k) * 9 - out * 8)
+        c.translate(540 - 1300 * out + bx, cy - 1100 * (1 - k) + by); c.rotate(rot + br + (1 - k) * 9 - out * 8)
         z = sc * (1.0 + 0.06 * clamp((t - t0) / max(t1 - t0, 0.1)))  # slow push-in on every card
         c.scale(z, z); c.translate(-540, -615)
         fn(c, t, t - t0)
@@ -425,15 +428,18 @@ def captions(c, t, y):
 def frame(c, t):
     c.drawImage(BG, 0, 0)
     (px, py, ps), (cy, sc), capy = layout(t)
+    for i, (a, b, colr) in enumerate(WASHES): wash(c, colr, t, a, b, 700 + i * 5)
     cards(c, t, cy, sc)
     for a, b, n in BADGES:
         if a <= t < b:
             k = ease_back(clamp((t - a) / 0.35), 2.4)
             c.save(); c.translate(140, 190); c.scale(k, k); c.rotate(-6)
-            sheet(c, oval(0, 0, 58, 58, 2, 150 + n), TERRA, 10); text(c, str(n), 0, 22, 64, CREAM); c.restore()
+            sheet(c, oval(0, 0, 68, 68, 2, 140 + n), CREAM, 10); sheet(c, oval(0, 0, 58, 58, 2, 150 + n), TERRA, 0); text(c, str(n), 0, 22, 64, CREAM); c.restore()
     if py < 2600:
         c.save(); c.translate(px, py); c.scale(ps, ps); c.translate(-540, -1920)
-        presenter(c, t, ACT.at(t), 0.0 if at(11, 0.3) <= t < at(11, 0.66) else talk(t))  # mouth closed while showing it
+        idle(c, t); st = ACT.at(t)
+        presenter(c, t, st, 0.0 if at(11, 0.3) <= t < at(11, 0.66) else talk(t))  # mouth closed while showing it
+        accents(c, t, st)
         c.restore()
     captions(c, t, capy)
 
@@ -450,6 +456,7 @@ def soundtrack():
     for n, (t0, _) in enumerate(CARDS):  # paper only: no knocking (Dean)
         if n: put(t0 - 0.02, slide(0.34), 0.08)
     for k in ACT.keys[1:]: put(k[0] + 0.04, rustle(), 0.022)
+    for a_, _, _ in WASHES: put(a_ - 0.02, slide(0.3), 0.08)
     for a_, _, _ in BADGES: put(a_, rustle(0.3), 0.065)
     put(POP, pop(), 0.55); put(POP + 0.06, lib.sfx('ding'), 0.14); put(at(15, 0.04) + 0.5, pop(), 0.22)
     for t0, dur in ((0.0, S[1]), (S[2], S[3] - S[2]), (S[15], T - S[15])):  # aircraft cabin hum under the plane pictures
