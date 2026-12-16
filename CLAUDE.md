@@ -162,6 +162,6 @@ Runs in every daily run without asking Dean. Needs his Mac on with the Claude de
 ## Erfahrungen (2026-12-16, ep_107 Minze)
 - Tägliche Aufgabe war wegen `device_absent` deaktiviert (Mac nicht erreichbar) → von Dean bestätigt wieder eingeschaltet. ep_107 in der Cloud produziert.
 - ep_107 über Metricool auf YouTube geplant: 12-16 14:00 New York (= 12-17 04:00 JST), Post-ID 470673474. Dieser Slot ist belegt; vor dem nächsten YouTube-Termin auch Metricool prüfen (nicht nur Studio).
-- **TikTok für ep_107 fehlt noch** (Mac war nicht verbunden): im nächsten Lauf mit Chrome zuerst nachholen (Datei: littlewhylab-media `v/why_does_mint_feel_cold.mp4`), dann das neue Video. Caption: `Mint doesn't cool your mouth at all. It tricks your cold sensors. #science #humanbody #funfacts #learnontiktok`
-- Media-Repo `v/why_does_mint_feel_cold.mp4` erst löschen, wenn YouTube live UND TikTok geplant ist.
+- TikTok ep_107 am 12-16 über Chrome nachgeholt und in der Liste geprüft: 12-17 13:00 New York (= 12-18 03:00 JST). Nächster freier TikTok-Slot: 12-18 13:00.
+- Media-Repo `v/why_does_mint_feel_cold.mp4` erst löschen, wenn das YouTube-Video live ist.
 - `motion.py`: benachbarte Karten in deutlich verschiedenen Farben (ein Ton-in-Ton-Wechsel zählt nicht): 10 → 15 bigChanges.
