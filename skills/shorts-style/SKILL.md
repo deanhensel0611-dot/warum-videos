@@ -18,6 +18,12 @@ Code: `engine/paper.py`, template `engine/samples/paper_ears.py`. Where the v2 p
   Never more than ~6 s each. [P1 20 s; K7 7 s vs 16 s]
 - V4. Card on top, caption in the middle, presenter below; one key word per caption in terracotta; numbered badge for
   steps. [P1 2.5–26 s]
+- V5. Hook title from frame 0: `hook_title(c, t, ('WHY DO EARS', 'POP?'), end)` drawn last, about 5 words, gone by the
+  first layout change (~2–3 s). Use the `'hook'` layout for the opening so the card sits under the title.
+  [K8 0.1–3.0 s; K7 0–2.5 s]
+- V6. Open inside the action: call `closeup(c, age, fx, fy)` first in the first card's `inner()`, aimed at the thing that
+  acts (wings, eardrum, hand); it holds ~1 s and pulls back. Check frame 0: the object must fill the card, not be on
+  its way in from outside. [Z10 0.1–1.0 s; Z11 0.1–2.5 s]
 - Targets: `motion.py` bigChanges ≥ 12 per 60 s, nearlyStill ≤ 10 % of samples (ears sample now 15 and 9 %).
 - Open: card-only layout leaves the lower third empty; some cards stay half empty for >1 s (pinch and tips list);
   presenter never leaves the centre (P1 moves to one side at 16–18 s).
@@ -26,6 +32,10 @@ Code: `engine/paper.py`, template `engine/samples/paper_ears.py`. Where the v2 p
 | ID | Video | Views when studied | Big picture changes | Nearly still |
 |----|-------|--------------------|---------------------|--------------|
 | P1 | Dean's approved paper-style reference, "How People Make These Animated Videos With Claude" /shorts/6xhyB8Hlznc (2026-12-15) | 0.28 M | 9 in 48 s | 0 % |
+| Z10 | Zack D. Films, "How Piranhas Replace Their Teeth" /shorts/8R5i8MVBIJE (2026-12-16) | 2.6 M | 44 in 26 s | 0 % |
+| Z11 | Zack D. Films, "How The Hollow Mask Illusion Works" /shorts/MCgVP8OKo5c (2026-12-16) | 1.7 M | 50 in 34 s | 0 % |
+| K8 | Kurzgesagt, "What If You Never Slept?" /shorts/hiIIGMeMEuE (2026-12-16) | 3.1 M | 30 in 70 s | 21 % |
+| ours | ep_106 (crickets, v3), 2026-12-16 | – | 16 in 62 s | 7 % |
 | K7 | Kurzgesagt, "The Deadliest Thing in Your Kitchen" /shorts/2cK8l5Yg5w8 (2026-12-15) | 5.4 M | 43 in 67 s | 11 % |
 | Z9 | Zack D. Films, "Why Moms Are So Good At Finding Things" /shorts/xgrfQMgRBw0 (2026-12-15) | 5.7 M | 96 in 43 s | 0 % |
 | ours | v3 ears sample before 2026-12-15 | – | 4 in 62 s | 27 % |
@@ -70,6 +80,11 @@ Code: `engine/paper.py`, template `engine/samples/paper_ears.py`. Where the v2 p
 - [ ] Facts checked; nothing scary; no third-party characters or brands.
 
 ## Learning log (newest first; max. 2 changes per day)
+- 2026-12-16 (research run): added `hook_title` + `'hook'` layout (V5) and `closeup` (V6); template `paper_ears.py` uses
+  both (before, frame 0 was an almost empty sky with no text). Checked on frames of a full render; not yet in a posted
+  video. Seen, not yet rules: Z11 marks forces with animated dashed arrows on the object (6–7 s); K8 changes one diagram
+  in place while the frame stays (16–22 s). Windsor: reads still paused (two accounts, one-account plan) → no numbers
+  (unsicher).
 - 2026-12-15 (research run, first on v3): added (1) life: `boil`, `idle`, `accents`, and (2) colour `wash` at turning points;
   template `paper_ears.py` uses both. Checked on full-size stills and a full 62 s render; not yet in a posted video.
   Seen, not yet rules: K7 opens with a title banner held over 2.5 s while the objects change every ~1 s, and shows amounts

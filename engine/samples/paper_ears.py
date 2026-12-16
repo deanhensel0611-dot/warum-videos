@@ -74,8 +74,9 @@ ACT = Acting([
 
 # layouts: presenter (x, y, scale) around (540, 1920), card (centre y, scale), caption y
 LAYOUT = {'split': ((540, 1865, 1.0), (615, 1.0), 1085), 'host': ((540, 1950, 1.34), (460, 0.8), 815),
-          'card': ((540, 2760, 1.0), (850, 1.2), 1440)}
-CUTS = [(0.0, 'split'), (at(0, 0.55), 'host'), (S[1], 'split'), (at(3, 0.0), 'card'), (at(4, 0.42), 'split'),
+          'card': ((540, 2760, 1.0), (850, 1.2), 1440),
+          'hook': ((540, 1995, 0.9), (800, 1.12), 1300)}  # opening only: big card under the title
+CUTS = [(0.0, 'hook'), (at(0, 0.55), 'host'), (S[1], 'split'), (at(3, 0.0), 'card'), (at(4, 0.42), 'split'),
         (S[7], 'card'), (S[8], 'split'), (at(8, 0.58), 'card'), (at(8, 0.8), 'split'), (S[11] - 0.15, 'host'),
         (S[12], 'split'), (S[13], 'split'), (S[15], 'split')]
 
@@ -118,9 +119,10 @@ def sky(c, t, col_='#8fc3dd'):
 
 def c_plane(c, t, age):
     def inner():
+        closeup(c, age, 570, 615)  # start inside the action, then pull back
         sky(c, t)
         k = ease_out(clamp(age / 1.1))
-        plane(c, lerp(-200, 540, k), 610 + math.sin(t * 2) * 12, 1.0, -7)
+        plane(c, lerp(600, 540, k), 610 + math.sin(t * 2) * 12, 1.0, -7)
     frame_card(c, '#8fc3dd', 61, inner)
 
 
@@ -442,6 +444,7 @@ def frame(c, t):
         accents(c, t, st)
         c.restore()
     captions(c, t, capy)
+    hook_title(c, t, ('WHY DO EARS', 'POP?'), at(0, 0.55) - 0.2)
 
 
 # ---------------- sound: voice + paper slide/rustle, pop, ding, chime; no music, no knocking ----------------

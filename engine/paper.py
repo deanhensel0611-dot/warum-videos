@@ -301,6 +301,31 @@ def wash(c, hexcol, t, t0, t1, seed=700):
     inner = jag([(30, y + 18), (W - 30, y + 30), (W - 30, H + 120), (30, H + 120)], 6, 20, seed + 1)
     sheet(c, inner, hexcol, 0)
 
+# ---------------- opening hook (added 2026-12-16) ----------------
+def hook_title(c, t, lines, end, y=250, size=128, maxw=800):
+    """Big cut-paper title, already there on frame 0, leaves upwards at `end`. Draw last (on top of the card).
+    lines = 1-2 short strings; the last one is terracotta. Keep it to about 5 words."""
+    out = ease_in_out(clamp((t - end) / 0.28))
+    if out >= 1: return
+    f = skia.Font(bold, size)
+    size = min(size, size * maxw / max(f.measureText(s) for s in lines))
+    for i, s in enumerate(lines):
+        last = i == len(lines) - 1
+        k = 0.86 + 0.14 * ease_back(clamp((t - i * 0.08) / 0.3), 3)
+        dx, dy, r = boil(t, 40 + i, 2.0, 0.4)
+        strip(c, s, 540 + dx, y + i * size * 1.38 + dy - out * 700, size, k, (-2.5, 1.8)[i % 2] + r,
+              bg=TERRA if last else CREAM, fg=CREAM if last else INK, seed=800 + i)
+
+def closeup(c, age, fx, fy, z=2.1, hold=1.1, out=0.5):
+    """Opening close-up inside a card (call first in the card's clipped inner()): starts `z` times zoomed on the
+    card-space point (fx, fy), pulls back to the full picture after `hold` seconds. Card area: x 146..934, y 266..964."""
+    u = ease_in_out(clamp((age - hold) / out))
+    s = lerp(z * (1 + 0.08 * clamp(age / hold)), 1.0, u)  # slow push while held
+    hw, hh = 394 / s, 349 / s  # half the visible area; the focus is clamped so no card edge shows
+    x = clamp(fx, 146 + hw, 934 - hw); y = clamp(fy, 266 + hh, 964 - hh)
+    # interpolate between "focus at card centre, scaled s" and identity
+    c.translate(540, 615); c.scale(s, s); c.translate(-lerp(x, 540, u), -lerp(y, 615, u))
+
 # ---------------- paper foley (all noise based, no music) ----------------
 rng = np.random.default_rng(7)
 
