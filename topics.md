@@ -110,7 +110,7 @@ Add new ideas at the bottom. Pick only questions with a clear, well-established 
 - [x] Why does your foot fall asleep? (ep_105)
 - [x] How do noisy crickets chirp with their wings? → ep_106_how_do_crickets_chirp
 - [x] Why does a mint make your mouth feel cold? (ep_107_why_does_mint_feel_cold.py)
-- [ ] How do flies walk on the ceiling?
+- [x] How do flies walk on the ceiling? (ep_108_how_do_flies_walk_on_the_ceiling)
 - [ ] Why is the night sky dark?
 - [ ] How does a thermos keep drinks hot?
 - [ ] Why do we get goosebumps from music?

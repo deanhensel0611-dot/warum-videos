@@ -112,6 +112,10 @@ Visual rules now live in `skills/shorts-style/SKILL.md`; where they differ from 
 ## Daily reports
 (newest on top, max. 10 lines each)
 
+**2026-12-17** (data: none – Windsor reads still paused, two accounts on a one-account plan)
+- Change today: none. ep_108 (flies) uses the v3 rules V1–V6; motion.py 12 big changes, 5 % still.
+- Needs Dean: disconnect one Windsor account (or upgrade); no retention comparison possible (unsicher).
+
 **2026-12-14** (data: none – Windsor reads paused: 2 accounts connected, Free plan allows 1)
 - Change today: none (no data, no change). Look v2 stays; ep_102–105 use 28–31 shots, a person with reactions, hands, highlights.
 - Note: hard cuts only count on screen when neighbouring shots differ in colour – vary backdrops between shots (motion.py gate).

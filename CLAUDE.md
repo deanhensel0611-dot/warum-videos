@@ -165,3 +165,8 @@ Runs in every daily run without asking Dean. Needs his Mac on with the Claude de
 - TikTok ep_107 am 12-16 über Chrome nachgeholt und in der Liste geprüft: 12-17 13:00 New York (= 12-18 03:00 JST). Nächster freier TikTok-Slot: 12-18 13:00.
 - Media-Repo `v/why_does_mint_feel_cold.mp4` erst löschen, wenn das YouTube-Video live ist.
 - `motion.py`: benachbarte Karten in deutlich verschiedenen Farben (ein Ton-in-Ton-Wechsel zählt nicht): 10 → 15 bigChanges.
+
+## Erfahrungen (2026-12-17, ep_108 Fliegen)
+- **Metricool-Post ep_107 (Minze, 470673474) ist mit „You have reached your Metricool account limit“ gescheitert** – das Video ist NICHT auf YouTube. Dean gefragt, ob es nachgeholt werden soll; ohne seine Antwort nicht hochladen. Media-Datei `v/why_does_mint_feel_cold.mp4` behalten. Nach Metricool-Planungen den Status später mit `getScheduledPosts` prüfen.
+- ep_108: YouTube jQP_bXXd0Ls geplant 12-17 14:00 New York (= 12-18 04:00 JST); TikTok 12-18 13:00 New York (= 12-19 03:00 JST). Nächste freie Slots: YouTube 12-18, TikTok 12-19.
+- Fußnahaufnahmen: Haftpolster nicht als runde Ovale mit Haaren zeichnen (sehen wie Augen aus); Krallen als zwei getrennte Haken mit `line_`.
