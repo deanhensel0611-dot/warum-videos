@@ -12,6 +12,7 @@ Owner: Dean. He talks German – write all chat messages to him in **German**, t
 - Ton (Dean): Stimme, leises Papier (slide 0.08, rustle 0.022), Pop/`ding` nur mit Grund, `chime` am Ende. Keine Klopf-/Tipp-Geräusche, kein Whoosh, keine Musik. Kein Blush.
 - Seit 2026-12-15 (Stil-Recherche): in jeder Folge `WASHES` (2–3 Farbwechsel an Wendepunkten) neu fürs Thema setzen, `idle`/`accents`/`boil` aus der Vorlage behalten; Regeln V1–V4 in `skills/shorts-style/SKILL.md`.
 - Seit 2026-12-16: Eröffnung wie in der Vorlage – Layout `'hook'`, `hook_title(...)` (ca. 5 Wörter, Text fürs Thema) und `closeup(...)` auf die handelnde Sache in der ersten Karte; Bild 0 prüfen (Regeln V5/V6).
+- Seit 2026-12-17: Gegenstand des Themas in der Hand (Geste `'hold'` + `held=prop`, `prop` neu zeichnen) und, wenn das Thema eine Größe hat (Druck, Signal, Tempo), eine Anzeige `meter(...)` mit neuen `METER_*`-Werten; sonst beides aus der Vorlage entfernen (Regeln V7/V8).
 - Posten ohne Rückfrage wie bisher (YouTube Studio, TikTok über Chrome, Kontoprüfung!), je 1 Video pro Tag: YouTube 14:00 New York, TikTok 13:00 New York, jeweils am nächsten Tag, der im jeweiligen Plan noch kein Little-Why-Lab-Video hat.
 - **Alte v1/v2-Videos, die noch nicht auf YouTube sind (ep_086–093, ep_101–105), nicht hochladen**, außer Dean verlangt es.
 - Stil-Recherche: am v3-Look arbeiten, nicht mehr an v2.

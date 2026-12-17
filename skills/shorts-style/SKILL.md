@@ -24,13 +24,25 @@ Code: `engine/paper.py`, template `engine/samples/paper_ears.py`. Where the v2 p
 - V6. Open inside the action: call `closeup(c, age, fx, fy)` first in the first card's `inner()`, aimed at the thing that
   acts (wings, eardrum, hand); it holds ~1 s and pulls back. Check frame 0: the object must fill the card, not be on
   its way in from outside. [Z10 0.1–1.0 s; Z11 0.1–2.5 s]
-- Targets: `motion.py` bigChanges ≥ 12 per 60 s, nearlyStill ≤ 10 % of samples (ears sample now 15 and 9 %).
+- V7. One dial for the one quantity of the story: `meter(c, t, meter_value(t, keys), label, age=…)` right after
+  `cards`, so it stays while the cards change. The needle moves on the sentence that changes the quantity. Label ≤ 12
+  characters. Not during the hook title, not in the `host` layout; only if the topic really has such a quantity
+  (pressure, nerve signal, speed). [K9 8–17 s]
+- V8. The presenter holds the thing of the topic: gesture `'hold'` plus `presenter(..., held=prop if
+  st['gesture'] == 'hold' else None)`; use it in the hook (from frame 0) and again at the "try it" ending where it fits.
+  Draw the prop around (0, 0) = grip, up negative, ≤ 200 wide. [Z12 2.0–16 s; same idea as older rule 14]
+- Targets: `motion.py` bigChanges ≥ 12 per 60 s, nearlyStill ≤ 10 % of samples (ears sample now 14 and 9 %).
 - Open: card-only layout leaves the lower third empty; some cards stay half empty for >1 s (pinch and tips list);
-  presenter never leaves the centre (P1 moves to one side at 16–18 s).
+  presenter never leaves the centre (P1 moves to one side at 16–18 s); captions of long words run into the side edges
+  (`normal mouth temperature.` in ep_107 is 1000 px wide).
 
 ## Sources studied (stills + frame-difference measurement; audio not analysed)
 | ID | Video | Views when studied | Big picture changes | Nearly still |
 |----|-------|--------------------|---------------------|--------------|
+| Z12 | Zack D. Films, "Why Alaskan Mud Flats Are So Dangerous" /shorts/sCt5wtDDwnY (2026-12-17) | 2.4 M | 33 in 32 s | 0 % |
+| K9 | Kurzgesagt, "How Stress Changes Your Brain" /shorts/IvtsVHzMLwY (2026-12-17) | 2.1 M | 41 in 70 s | 11 % |
+| B1 | Be Smart, "Why don't humans have tails?" /shorts/c1b6adSrK3g (2026-12-17; real host; first 60 s measured) | 2.7 M | 24 in 60 s | 32 % |
+| ours | ep_107 (mint, v3), 2026-12-17 | – | 15 in 66 s | 7 % |
 | P1 | Dean's approved paper-style reference, "How People Make These Animated Videos With Claude" /shorts/6xhyB8Hlznc (2026-12-15) | 0.28 M | 9 in 48 s | 0 % |
 | Z10 | Zack D. Films, "How Piranhas Replace Their Teeth" /shorts/8R5i8MVBIJE (2026-12-16) | 2.6 M | 44 in 26 s | 0 % |
 | Z11 | Zack D. Films, "How The Hollow Mask Illusion Works" /shorts/MCgVP8OKo5c (2026-12-16) | 1.7 M | 50 in 34 s | 0 % |
@@ -80,6 +92,10 @@ Code: `engine/paper.py`, template `engine/samples/paper_ears.py`. Where the v2 p
 - [ ] Facts checked; nothing scary; no third-party characters or brands.
 
 ## Learning log (newest first; max. 2 changes per day)
+- 2026-12-17 (research run): added `meter` / `meter_value` (V7) and the `'hold'` gesture with `held=` prop (V8);
+  template `paper_ears.py` uses both. Checked on stills and a full 62 s render; not yet in a posted video. Seen, not yet
+  rules: K9 puts a jagged burst behind the person at the peak (10–17 s); B1 lets diagrams build piece by piece between
+  host shots (70–138 s). Windsor: reads still paused (two accounts, one-account plan) → no numbers (unsicher).
 - 2026-12-16 (research run): added `hook_title` + `'hook'` layout (V5) and `closeup` (V6); template `paper_ears.py` uses
   both (before, frame 0 was an almost empty sky with no text). Checked on frames of a full render; not yet in a posted
   video. Seen, not yet rules: Z11 marks forces with animated dashed arrows on the object (6–7 s); K8 changes one diagram

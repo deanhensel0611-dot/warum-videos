@@ -53,7 +53,7 @@ def talk(t):
 # ---------------- performance ----------------
 F, UP, SIDE = (0, 0), (0.6, -0.9), (0.9, -0.4)
 ACT = Acting([
-    (0.0, 'rest', 'neutral', F), (S[0] + 0.1, 'wow', 'wow', F), (at(0, 0.55), 'think', 'think', UP),
+    (0.0, 'hold', 'neutral', F), (S[0] + 0.1, 'hold', 'wow', F), (at(0, 0.55), 'think', 'think', UP),
     (S[1], 'pointup', 'neutral', UP), (at(1, 0.55), 'small', 'think', F),
     (S[2], 'point', 'neutral', UP), (at(2, 0.6), 'open', 'wow', F),
     (S[3], 'open', 'neutral', F), (at(3, 0.5), 'small', 'think', F),
@@ -383,6 +383,16 @@ CARDS = [(0.0, c_plane), (S[1] - 0.1, c_ear1), (S[2] - 0.1, c_cabin), (S[3] - 0.
          (S[5] - 0.1, c_divers), (S[6] - 0.1, c_tube), (S[7] - 0.1, c_pencil), (S[8] - 0.1, c_open), (S[9] - 0.1, c_up), (S[10] - 0.1, c_tips), (S[11] - 0.15, c_pinch),
          (S[12] - 0.1, c_cold), (at(12, 0.55), c_doctor), (S[13] - 0.1, c_recap), (S[14] - 0.1, c_swallow), (S[15] - 0.1, c_outro)]
 BADGES = [(S[2], S[6], 1), (S[6], S[10], 2), (S[10], S[13], 3)]  # problem, tube, fix
+# one dial for the one quantity of the story, on screen while the cards change (V7): (from, to), needle keys, label
+METER_SPAN, METER_LABEL = (S[2], S[9] - 0.1), 'pressure gap'
+METER_KEYS = [(0.0, 0.05), (S[3], 0.5), (at(4, 0.42), 0.95), (POP, 0.05)]
+
+
+def prop(c):  # the thing of the topic in the presenter's hand (V8); (0, 0) = grip, up is negative
+    sheet(c, jag([(-86, -78), (96, -176), (34, -30), (4, -70)], 1.5, 24, 910), CREAM, 8)
+    sheet(c, jag([(4, -70), (96, -176), (-4, -22)], 1.0, 18, 911), '#cfdbe4', 4)
+
+
 # colour mood at the turning points only (start, end, colour): the hurt, the pop, the warning
 WASHES = [(at(4, 0.42), S[5] - 0.15, '#b9503c'), (POP, S[9] - 0.15, '#2f6f6a'), (S[12], S[13] - 0.15, '#3d5a80')]
 
@@ -432,6 +442,8 @@ def frame(c, t):
     (px, py, ps), (cy, sc), capy = layout(t)
     for i, (a, b, colr) in enumerate(WASHES): wash(c, colr, t, a, b, 700 + i * 5)
     cards(c, t, cy, sc)
+    if METER_SPAN[0] <= t < METER_SPAN[1]:
+        meter(c, t, meter_value(t, METER_KEYS), METER_LABEL, age=t - METER_SPAN[0])
     for a, b, n in BADGES:
         if a <= t < b:
             k = ease_back(clamp((t - a) / 0.35), 2.4)
@@ -440,7 +452,8 @@ def frame(c, t):
     if py < 2600:
         c.save(); c.translate(px, py); c.scale(ps, ps); c.translate(-540, -1920)
         idle(c, t); st = ACT.at(t)
-        presenter(c, t, st, 0.0 if at(11, 0.3) <= t < at(11, 0.66) else talk(t))  # mouth closed while showing it
+        presenter(c, t, st, 0.0 if at(11, 0.3) <= t < at(11, 0.66) else talk(t),
+                  held=prop if st['gesture'] == 'hold' else None)  # mouth closed while showing it
         accents(c, t, st)
         c.restore()
     captions(c, t, capy)

@@ -142,6 +142,7 @@ GESTURES = {
     'yawn':    (_DOWN_L, ((668, 1668), 'open', -62, False)),
     'pinch':   (_DOWN_L, ((552, 1497), 'pinch', -34, True)),
     'stop':    (_DOWN_L, ((840, 1600), 'open', 6, False)),
+    'hold':    (_DOWN_L, ((812, 1712), 'fist', 8, False)),  # show a thing: pass held=... to presenter()
 }
 
 
@@ -187,15 +188,18 @@ class Acting:
         arms = []
         for n, side in enumerate((-1, 1)):
             (w0, r0), (w1, r1) = self.solved[j][n], self.solved[i][n]
-            pose = GESTURES[(cur if t - cur[0] > 0.17 else prev)[1]][n][1]
+            g = (cur if t - cur[0] > 0.17 else prev)[1]
+            pose = GESTURES[g][n][1]
             arms.append(((lerp(w0[0], w1[0], u), lerp(w0[1], w1[1], u)), pose, lerp(r0, r1, u)))
         f0, f1 = self.FACE[prev[2]], self.FACE[cur[2]]
-        return dict(arms=arms, brow=lerp(f0[0], f1[0], us), worry=lerp(f0[1], f1[1], us), lid=lerp(f0[2], f1[2], us),
+        return dict(arms=arms, gesture=g, brow=lerp(f0[0], f1[0], us), worry=lerp(f0[1], f1[1], us), lid=lerp(f0[2], f1[2], us),
                     face=cur[2], age=t - cur[0], gaze=(lerp(prev[3][0], cur[3][0], us), lerp(prev[3][1], cur[3][1], us)))
 
 
-def presenter(c, t, st, talk):
-    """talk = mouth opening 0..1 (from the voice track, stepped like replaced paper mouths)."""
+def presenter(c, t, st, talk, held=None):
+    """talk = mouth opening 0..1 (from the voice track, stepped like replaced paper mouths).
+    held = fn(c) drawing a prop around (0, 0) = the grip point, up is negative y, about 200 units wide at most;
+    it is drawn in the screen-right hand (use it with the 'hold' gesture)."""
     breathe = math.sin(t * 2.3) * 4; gx, gy = st['gaze']; face_ = st['face']
     body = jag([(462, 1622), (618, 1622), (722, 1668), (752, 2150), (328, 2150), (358, 1668)], 2.5, 30, 5)
     sheet(c, rect(505, 1545, 575, 1650, 1.2, 6), SKD, 6)
@@ -252,7 +256,13 @@ def presenter(c, t, st, talk):
     c.restore()
     for n, side in enumerate((-1, 1)):
         wr, pose, hr = st['arms'][n]
-        arm(c, side, (wr[0], wr[1] + breathe * 0.4), pose, hr)
+        wr = (wr[0], wr[1] + breathe * 0.4)
+        if held and side > 0:  # the prop goes in first, so the fingers close over it
+            el, w2 = ik(*SHOULDER[side], *wr, -side)
+            rot = math.degrees(math.atan2(w2[0] - el[0], el[1] - w2[1])) * 0.75 + hr * 0.5
+            c.save(); c.translate(*hand_point(pose, *w2, HS, rot, True, local=(0, -130)))
+            c.rotate(math.sin(t * 2.1) * 3); held(c); c.restore()
+        arm(c, side, wr, pose, hr)
 
 
 # ---------------- life and mood (added 2026-12-15) ----------------
@@ -325,6 +335,38 @@ def closeup(c, age, fx, fy, z=2.1, hold=1.1, out=0.5):
     x = clamp(fx, 146 + hw, 934 - hw); y = clamp(fy, 266 + hh, 964 - hh)
     # interpolate between "focus at card centre, scaled s" and identity
     c.translate(540, 615); c.scale(s, s); c.translate(-lerp(x, 540, u), -lerp(y, 615, u))
+
+# ---------------- meter (added 2026-12-17) ----------------
+def meter_value(t, keys):
+    """keys = [(time, value 0..1)]; the needle swings to each new value with a small overshoot."""
+    v = keys[0][1]
+    for t0, x in keys[1:]:
+        if t >= t0: v = lerp(v, x, ease_back(clamp((t - t0) / 0.55), 2.2))
+    return v
+
+def meter(c, t, value, label, x=700, y=206, r=112, age=1.0, seed=900, zones=('#3d5a80', '#e9c46a', '#b9503c')):
+    """Cut-paper dial that stays on screen while the cards change and shows the one quantity of the story
+    (pressure, nerve signal, speed). (x, y) = needle pivot; the default sits above the card of the 'split' layout, right of the number badge (not
+    during the hook title). label = 1-2 words, left of the dial; age drives the pop-in."""
+    k = ease_back(clamp(age / 0.35), 2.2)
+    if k <= 0: return
+    dx, dy, rr = boil(t, seed, 1.4, 0.2)
+    c.save(); c.translate(x + dx, y + dy); c.rotate(rr); c.scale(k, k)
+    def wedge(a0, a1, ro, ri, sd):
+        arc = lambda rad, a, b: [(rad * math.cos(math.radians(lerp(a, b, i / 16))), rad * math.sin(math.radians(lerp(a, b, i / 16)))) for i in range(17)]
+        return jag(arc(ro, a0, a1) + arc(ri, a1, a0), 1.2, 30, sd)
+    sheet(c, jag([(-r - 24, 26)] + [((r + 24) * math.cos(math.radians(a)), (r + 24) * math.sin(math.radians(a))) for a in range(180, 361, 10)]
+                 + [(r + 24, 26)], 2.2, 24, seed), CREAM, 12)
+    for i, z in enumerate(zones):
+        sheet(c, wedge(180 + i * 60 + 1.5, 240 + i * 60 - 1.5, r, r * 0.6, seed + 1 + i), z, 4)
+    a = 180 + 180 * clamp(value, -0.04, 1.04) + math.sin(t * 9) * 0.8
+    c.save(); c.rotate(a)
+    sheet(c, jag([(-24, -13), (r * 0.9, -4), (r * 0.9, 4), (-24, 13)], 0.6, 20, seed + 5), INK, 6)
+    c.restore()
+    sheet(c, oval(0, 0, 24, 24, 0.8, seed + 6, 24), TERRA, 5)
+    c.restore()
+    w = skia.Font(bold, 46).measureText(label)
+    strip(c, label, x - r - 64 - w / 2 + dx, y - 14 + dy, 46, k, -2, seed=seed + 7)
 
 # ---------------- paper foley (all noise based, no music) ----------------
 rng = np.random.default_rng(7)
