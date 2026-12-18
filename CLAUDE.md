@@ -6,7 +6,7 @@ Owner: Dean. He talks German – write all chat messages to him in **German**, t
 ## Look v3 Papier-Collage – aktuelle Laufanleitung (ab 2026-12-14, von Dean freigegeben)
 **Dieser Abschnitt ersetzt „Look v2“, „Daily run“ Schritt 2–6, „Episode format“ (Look und Ton) und alle Angaben zu 4 Videos pro Tag weiter unten und im Text der geplanten Aufgabe.**
 - Dean: die gezeichneten Looks (v1/v2) wirken wie KI-Slop (auch laut Kommentaren). Den Papier-Stil hat er freigegeben. Vorbild: youtube.com/shorts/6xhyB8Hlznc (nur Stil, nichts kopieren).
-- **1 Video pro Tag** (nicht 4). Länge **mindestens 60 s, höchstens 90 s**. Lieber gar keins als ein schwaches.
+- **3 Videos pro Tag seit 2026-12-18 (Deans Wunsch; vorher 1, davor 4)**, auf YouTube und TikTok. YouTube-Slots 14:00/16:00/18:00 New York, TikTok 13:00/18:00/21:00 New York. Länge **mindestens 60 s, höchstens 90 s**. Lieber gar keins als ein schwaches.
 - Ablauf: erstes offenes Thema aus `topics.md` → Fakten per Websuche prüfen (Quellen in den Docstring) → `engine/samples/paper_ears.py` nach `engine/episodes/ep_NNN_<slug>.py` kopieren und für das Thema neu schreiben (`TITLE`, `LINES` ≈170 Wörter, eigene Karten, Gesten in `ACT`, `CUTS`, Ton-Zeitpunkte; keine Ohren-Karten oder -Indizes stehen lassen) → `python3 engine/episodes/ep_NNN_<slug>.py /tmp/out/ep_NNN stills` und in voller Größe prüfen → `... video` → Kontaktbogen aus dem fertigen Video prüfen, `ffprobe` (60–90 s), ca. −14 LUFS. Ausgabe: 1080x1920, 30 fps (ersetzt 1440x2560/60).
 - Qualität: Hände nie vor Augen/Mund, außer die Geste verlangt es; Ellbogen hängt tief und außen; Mund zu, wenn die Figur das zeigt; nichts überlappt; Karten nie länger als ~1 s leer.
 - Ton (Dean): Stimme, leises Papier (slide 0.08, rustle 0.022), Pop/`ding` nur mit Grund, `chime` am Ende. Keine Klopf-/Tipp-Geräusche, kein Whoosh, keine Musik. Kein Blush.
@@ -178,3 +178,6 @@ Runs in every daily run without asking Dean. Needs his Mac on with the Claude de
 - YouTube `#done-button` hat `aria-disabled="false"` als String – nicht als Wahrheitswert prüfen. Datum 19 erscheint in der Kalenderliste zuerst im Dezember-Monat.
 - Ordner „Video automatatiom“ war nicht verbunden (connectedFolders leer) → nicht auf den Mac kopiert.
 - ep_107 (Minze) weiterhin nicht auf YouTube (Metricool-Limit); Datei `v/why_does_mint_feel_cold.mp4` im Media-Repo bleibt. Flies-Datei wurde gelöscht (live).
+
+## Erfahrungen (2026-12-18, Umstellung)
+- Dean will wieder 3 Videos pro Tag (Look v3 bleibt). Jedes Video muss den Qualitäts-Pass bestehen, sonst weniger. Die geplante Aufgabe wurde entsprechend angepasst. Renders nacheinander, ~10 min je Folge.
