@@ -112,7 +112,7 @@ Add new ideas at the bottom. Pick only questions with a clear, well-established 
 - [x] Why does a mint make your mouth feel cold? (ep_107_why_does_mint_feel_cold.py)
 - [x] How do flies walk on the ceiling? (ep_108_how_do_flies_walk_on_the_ceiling)
 - [x] Why is the night sky dark?
-- [ ] How does a thermos keep drinks hot?
-- [ ] Why do we get goosebumps from music?
+- [x] How does a thermos keep drinks hot?
+- [x] Why do we get goosebumps from music?
 - [ ] How do sharks find hidden prey?
 - [ ] Why does paper turn yellow?

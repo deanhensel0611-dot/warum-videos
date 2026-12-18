@@ -181,3 +181,10 @@ Runs in every daily run without asking Dean. Needs his Mac on with the Claude de
 
 ## Erfahrungen (2026-12-18, Umstellung)
 - Dean will wieder 3 Videos pro Tag (Look v3 bleibt). Jedes Video muss den Qualitäts-Pass bestehen, sonst weniger. Die geplante Aufgabe wurde entsprechend angepasst. Renders nacheinander, ~10 min je Folge.
+
+## Erfahrungen (2026-12-18, Nachlieferung ep_110/ep_111)
+- Auf Deans Wunsch noch am 18.12. zwei weitere Folgen: ep_110 Thermos (YouTube 12-18 16:00 NY = 12-19 06:00 JST, TikTok 12-19 18:00 NY), ep_111 Gänsehaut/Musik (YouTube 12-18 18:00 NY = 12-19 08:00 JST, TikTok 12-19 21:00 NY). ep_109 Nachthimmel: YT 14:00, TikTok 13:00. Nächste freie Slots: YouTube 12-19 14:00/16:00/18:00 NY, TikTok 12-20 13:00/18:00/21:00 NY.
+- Folgen aus ep_109 per Skript zusammensetzen (Kopf, Text, ACT, Karten, Meter/Washes neu; Rest übernehmen). Zwei Folgen in ~25 min fertig (Render ~6 min je Folge). Hook-Closeup so zielen, dass Bild 0 ein erkennbares Objekt zeigt (Flasche mit Deckel/Dampf, nicht nur Fläche).
+- Chills-Folge: keine Dopamin-Aussage (nicht aus gelesener Quelle belegt); Quelle Smithsonian 2016 (Sachs), PMC2759002.
+- TikTok-Zeitwahl: Stundenliste mit Klick auf den sichtbaren Eintrag zentrieren, dann Minutenliste nach oben scrollen; immer per Zoom prüfen, bevor „Planen“.
+- Media-Repo: v/why_is_the_night_sky_dark.mp4, v/how_does_a_thermos_keep_drinks_hot.mp4, v/why_do_we_get_goosebumps_from_music.mp4 erst löschen, wenn live.
