@@ -428,12 +428,14 @@ def captions(c, t, y):
         s0 = grp[0][0]; s1 = CHUNKS[i + 1][0][0] if i + 1 < len(CHUNKS) else T
         if not (s0 <= t < s1): continue
         f = skia.Font(bold, 68); ws = [f.measureText(w) + 36 for _, w in grp]
+        fit = min(1.0, 940 / (sum(ws) + 10 * (len(ws) - 1)))  # long words: shrink the whole line to stay clear of the edges
+        ws = [w * fit for w in ws]; fs = 68 * fit
         x = 540 - (sum(ws) + 10 * (len(ws) - 1)) / 2
         for j, ((w0, w), wd) in enumerate(zip(grp, ws)):
             if t >= w0:
                 active = t < (grp[j + 1][0] if j + 1 < len(grp) else s1)
                 k = ease_back(clamp((t - w0) / 0.16), 2.0)
-                strip(c, w, x + wd / 2, y, 68, 0.7 + 0.3 * k, (-1.5, 1.2, -0.8)[j % 3], fg=TERRA if active else INK, seed=200 + i * 3 + j)
+                strip(c, w, x + wd / 2, y, fs, 0.7 + 0.3 * k, (-1.5, 1.2, -0.8)[j % 3], fg=TERRA if active else INK, seed=200 + i * 3 + j)
             x += wd + 10
 
 

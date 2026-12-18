@@ -33,12 +33,13 @@ Code: `engine/paper.py`, template `engine/samples/paper_ears.py`. Where the v2 p
   Draw the prop around (0, 0) = grip, up negative, ≤ 200 wide. [Z12 2.0–16 s; same idea as older rule 14]
 - Targets: `motion.py` bigChanges ≥ 12 per 60 s, nearlyStill ≤ 10 % of samples (ears sample now 14 and 9 %).
 - Open: card-only layout leaves the lower third empty; some cards stay half empty for >1 s (pinch and tips list);
-  presenter never leaves the centre (P1 moves to one side at 16–18 s); captions of long words run into the side edges
-  (`normal mouth temperature.` in ep_107 is 1000 px wide).
+  presenter never leaves the centre (P1 moves to one side at 16–18 s). Captions of long words: fixed in the template
+  2026-12-18 (whole line shrinks to ≤ 940 px); older episodes unchanged.
 
 ## Sources studied (stills + frame-difference measurement; audio not analysed)
 | ID | Video | Views when studied | Big picture changes | Nearly still |
 |----|-------|--------------------|---------------------|--------------|
+| Z13 | Zack D. Films, "Husband Builds Rotating House For His Wife" /shorts/Mgy7moopq5E (2026-12-18) | 1.2 M | 39 in 33 s (first 33 s measured) | 0 % |
 | Z12 | Zack D. Films, "Why Alaskan Mud Flats Are So Dangerous" /shorts/sCt5wtDDwnY (2026-12-17) | 2.4 M | 33 in 32 s | 0 % |
 | K9 | Kurzgesagt, "How Stress Changes Your Brain" /shorts/IvtsVHzMLwY (2026-12-17) | 2.1 M | 41 in 70 s | 11 % |
 | B1 | Be Smart, "Why don't humans have tails?" /shorts/c1b6adSrK3g (2026-12-17; real host; first 60 s measured) | 2.7 M | 24 in 60 s | 32 % |
@@ -92,6 +93,10 @@ Code: `engine/paper.py`, template `engine/samples/paper_ears.py`. Where the v2 p
 - [ ] Facts checked; nothing scary; no third-party characters or brands.
 
 ## Learning log (newest first; max. 2 changes per day)
+- 2026-12-18 (research run, short): browser pane was hidden, frame grids came out black, so only frame-difference was
+  measured (Z13: 39 big changes in 33 s, 0 % still – same ~70/min pace as other Zack D. videos; our v3 is ~15/min).
+  Change: template caption auto-fit for long words (Open item from 2026-12-17). Not yet in a posted video; checked by
+  syntax only, no render. Windsor not queried (unsicher). Next: raise big-change rate of v3 cards toward ~30/min.
 - 2026-12-17 (research run): added `meter` / `meter_value` (V7) and the `'hold'` gesture with `held=` prop (V8);
   template `paper_ears.py` uses both. Checked on stills and a full 62 s render; not yet in a posted video. Seen, not yet
   rules: K9 puts a jagged burst behind the person at the peak (10–17 s); B1 lets diagrams build piece by piece between
