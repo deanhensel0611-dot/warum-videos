@@ -171,3 +171,10 @@ Runs in every daily run without asking Dean. Needs his Mac on with the Claude de
 - **Metricool-Post ep_107 (Minze, 470673474) ist mit „You have reached your Metricool account limit“ gescheitert** – das Video ist NICHT auf YouTube. Dean gefragt, ob es nachgeholt werden soll; ohne seine Antwort nicht hochladen. Media-Datei `v/why_does_mint_feel_cold.mp4` behalten. Nach Metricool-Planungen den Status später mit `getScheduledPosts` prüfen.
 - ep_108: YouTube jQP_bXXd0Ls geplant 12-17 14:00 New York (= 12-18 04:00 JST); TikTok 12-18 13:00 New York (= 12-19 03:00 JST). Nächste freie Slots: YouTube 12-18, TikTok 12-19.
 - Fußnahaufnahmen: Haftpolster nicht als runde Ovale mit Haaren zeichnen (sehen wie Augen aus); Krallen als zwei getrennte Haken mit `line_`.
+
+## Erfahrungen (2026-12-18, ep_109 Nachthimmel)
+- ep_109: YouTube QRmtZLN0zws geplant 12-18 14:00 New York (= 12-19 04:00 JST); TikTok 12-19 13:00 New York. Nächste freie Slots: YouTube 12-19, TikTok 12-20.
+- Neue Folge per Skript aus ep_108 zusammengesetzt (generische Teile übernehmen, Text/ACT/Karten neu); Stills ohne Fehler, Meter `sky glow`, Halte-Stern in Hook und Outro.
+- YouTube `#done-button` hat `aria-disabled="false"` als String – nicht als Wahrheitswert prüfen. Datum 19 erscheint in der Kalenderliste zuerst im Dezember-Monat.
+- Ordner „Video automatatiom“ war nicht verbunden (connectedFolders leer) → nicht auf den Mac kopiert.
+- ep_107 (Minze) weiterhin nicht auf YouTube (Metricool-Limit); Datei `v/why_does_mint_feel_cold.mp4` im Media-Repo bleibt. Flies-Datei wurde gelöscht (live).
