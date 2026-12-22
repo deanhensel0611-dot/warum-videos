@@ -198,3 +198,10 @@ Runs in every daily run without asking Dean. Needs his Mac on with the Claude de
 - Ordner „Video automatatiom“ nicht verbunden.
 - Faktenquellen: Sharks (UTMSI/KQED/American Scientist), Paper (Gizmodo, Science Focus, PMC7673017), Static (Live Science, Discovery). Keine Strom-/Ungefährlichkeits-Aussage bei Static, keine nV-Zahlen bei Sharks.
 - ep_107 (Minze) weiter nicht auf YouTube; `v/why_does_mint_feel_cold.mp4` bleibt im Media-Repo. ep_112–114 liegen in v/ bis sie live sind (23.12.).
+
+## Erfahrungen (2026-12-22, zweiter Lauf, ep_115–117)
+- Zweiter Lauf am selben Tag (ep_112–114 hatten schon die NY-Slots 12-22). ep_115 Mond (Tidal Locking), ep_116 Kondensstreifen, ep_117 Schrumpelfinger; topics.md war leer → 3 neue Themen ergänzt (keine offenen mehr).
+- Generator: `/tmp/.../gen/build.py` setzte Folgen aus ep_114 zusammen (Kopf/Layout/Tail übernehmen; nur LINES, ACT, Karten, Meter/Washes neu). Karten-Idee: Hilfsfunktionen `space/sky/wavy/checkmark`, Folgen in ~10 min Schreibzeit + ~6 min Render.
+- YouTube Plan A: Zeit per JS (`ytcp-visibility-scheduler tp-yt-paper-input input` fokussieren+klicken, dann `tp-yt-paper-item` mit Text), Datum per Klick auf den Kalendertag (Koordinaten (278,446) = Tag 24). `#done-button` ist bis zum Ende des Uploads aria-disabled=true → warten. Slots: ep_115 12-23 14:00 NY (=12-24 04:00 JST) TJZreWt0xl4, ep_116 16:00 (06:00 JST) bhAHd_nSRDw, ep_117 18:00 (08:00 JST) yDaN-fb7Sqg. Nächste freie YouTube-Slots: 12-24 NY 14/16/18.
+- TikTok: Chrome weiter als **simplfacts** angemeldet → ep_112–117 NICHT auf TikTok. 10-MB-Dateien (zweistufig kodiert, `-passlogfile` VOR dem Ausgabenamen) lagen bereit.
+- Media-Repo: v/ enthält jetzt ep_112–117; löschen, sobald live (23./24.12.).
