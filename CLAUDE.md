@@ -188,3 +188,13 @@ Runs in every daily run without asking Dean. Needs his Mac on with the Claude de
 - Chills-Folge: keine Dopamin-Aussage (nicht aus gelesener Quelle belegt); Quelle Smithsonian 2016 (Sachs), PMC2759002.
 - TikTok-Zeitwahl: Stundenliste mit Klick auf den sichtbaren Eintrag zentrieren, dann Minutenliste nach oben scrollen; immer per Zoom prüfen, bevor „Planen“.
 - Media-Repo: v/why_is_the_night_sky_dark.mp4, v/how_does_a_thermos_keep_drinks_hot.mp4, v/why_do_we_get_goosebumps_from_music.mp4 erst löschen, wenn live.
+
+## Erfahrungen (2026-12-22, ep_112–114)
+- Lauf kam 3 Tage zu spät (letzter Lauf 12-18). Nur 2 offene Themen in topics.md → drittes selbst ergänzt. **topics.md hat jetzt keine offenen Themen mehr – neue ergänzen.**
+- Folgen per Generator zusammengesetzt (Kopf/ACT/Layout/Tail aus ep_111 übernommen, nur Text, Karten, Meter, Washes neu): 3 Folgen in ~40 min inkl. Render (~7 min je Folge).
+- YouTube Plan A lief sauber: Standard-Datum im Zeitplan war schon der Folgetag (JST); nur Zeit per `tp-yt-paper-item` setzen. Slots: ep_112 12-22 14:00 NY, ep_113 16:00, ep_114 18:00 (= 12-23 04:00/06:00/08:00 JST).
+- TikTok 12-22: Chrome war als **simplfacts** angemeldet → TikTok übersprungen, ep_112–114 NICHT auf TikTok. Konto vor jedem Schritt prüfen.
+- Lautheit nach Render −14,8 → +1 dB mit alimiter ergibt −14,0.
+- Ordner „Video automatatiom“ nicht verbunden.
+- Faktenquellen: Sharks (UTMSI/KQED/American Scientist), Paper (Gizmodo, Science Focus, PMC7673017), Static (Live Science, Discovery). Keine Strom-/Ungefährlichkeits-Aussage bei Static, keine nV-Zahlen bei Sharks.
+- ep_107 (Minze) weiter nicht auf YouTube; `v/why_does_mint_feel_cold.mp4` bleibt im Media-Repo. ep_112–114 liegen in v/ bis sie live sind (23.12.).

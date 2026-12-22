@@ -114,5 +114,6 @@ Add new ideas at the bottom. Pick only questions with a clear, well-established 
 - [x] Why is the night sky dark?
 - [x] How does a thermos keep drinks hot?
 - [x] Why do we get goosebumps from music?
-- [ ] How do sharks find hidden prey?
-- [ ] Why does paper turn yellow?
+- [x] How do sharks find hidden prey? → ep_112
+- [x] Why does paper turn yellow? → ep_113
+- [x] Why do doorknobs shock us? → ep_114
