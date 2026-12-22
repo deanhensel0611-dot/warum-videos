@@ -368,6 +368,38 @@ def meter(c, t, value, label, x=700, y=206, r=112, age=1.0, seed=900, zones=('#3
     w = skia.Font(bold, 46).measureText(label)
     strip(c, label, x - r - 64 - w / 2 + dx, y - 14 + dy, 46, k, -2, seed=seed + 7)
 
+
+# ---------------- swap + bars (added 2026-12-22) ----------------
+def swap(c, age, beats, draw_bg=None):
+    """Hard cuts INSIDE one card (the pace of the niche: a new picture every ~1.5 s, not one picture per sentence).
+    beats = [(start_age, fn, hexcol), ...]; call inside the card's clipped inner(). fn() draws one picture on top of its
+    colour; a torn paper strip sweeps across the card on each cut (0.2 s). Use clearly different colours per beat,
+    otherwise motion.py does not count a big change. Card area: x 146..934, y 266..964."""
+    i = max(k for k, b in enumerate(beats) if b[0] <= age)
+    t0, fn, hexcol = beats[i]
+    c.drawRect(skia.Rect(146, 266, 934, 964), P(color=col(hexcol)))
+    fn()
+    if i:
+        u = (age - t0) / 0.22
+        if 0 <= u < 1:
+            x = lerp(-60, 1000, ease_in_out(u))
+            sheet(c, jag([(x - 90, 250), (x + 20, 250), (x + 20, 980), (x - 90, 980)], 7, 20, 400 + i), '#f8f5ee', 10, 70)
+
+def bars(c, age, rows, unit='', seed=500):
+    """Compare amounts: each row = (label, value 0..1, hexcol, text shown at the end). The bars grow one after the
+    other (0.7 s each) on a paper tray. Draw inside a card; rows 2-3 (4 is tight)."""
+    n = len(rows); h = 520 / n
+    for r, (lab, v, hexcol, shown) in enumerate(rows):
+        y = 330 + r * h + h / 2
+        k = ease_out(clamp((age - 0.25 - r * 0.7) / 0.7))
+        sheet(c, rect(190, y - 44, 890, y + 44, 2, seed + r), '#efe8da', 6)
+        w = max(8, 640 * v * k)
+        sheet(c, jag([(200, y - 32), (200 + w, y - 32), (200 + w, y + 32), (200, y + 32)], 2.5, 20, seed + 10 + r), hexcol, 5)
+        text(c, lab, 200, y - 54, 38, INK, center=False)
+        if k > 0.98:
+            pk = ease_back(clamp((age - 0.25 - r * 0.7 - 0.7) / 0.3), 2)
+            strip(c, shown + unit, min(200 + w + 90, 800), y - 4, 52, pk, (-2, 2)[r % 2], seed=seed + 20 + r)
+
 # ---------------- paper foley (all noise based, no music) ----------------
 rng = np.random.default_rng(7)
 

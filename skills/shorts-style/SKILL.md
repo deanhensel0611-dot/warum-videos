@@ -31,6 +31,11 @@ Code: `engine/paper.py`, template `engine/samples/paper_ears.py`. Where the v2 p
 - V8. The presenter holds the thing of the topic: gesture `'hold'` plus `presenter(..., held=prop if
   st['gesture'] == 'hold' else None)`; use it in the hook (from frame 0) and again at the "try it" ending where it fits.
   Draw the prop around (0, 0) = grip, up negative, ≤ 200 wide. [Z12 2.0–16 s; same idea as older rule 14]
+- V9. More pictures per card: `swap(c, age, [(0, fn, colour), (1.5, fn2, colour2), ...])` inside a card's `inner()` cuts
+  between pictures every ~1.5 s with a paper strip sweeping across; use clearly different colours per beat. Aim at 1 big
+  change per ~2 s overall (niche videos 0.4–1.6 per s, ours 0.23). [K10 4.6–34.6 s; Z14 4.6–27 s (every 0.4 s); K11 7–37 s]
+- V10. Amounts as paper bars: `bars(c, age, [(label, 0..1, colour, shown), ...], unit)` (2–3 rows, grow one after the
+  other, value pops at the end) instead of only a dial. [K11 49–57 s]
 - Targets: `motion.py` bigChanges ≥ 12 per 60 s, nearlyStill ≤ 10 % of samples (ears sample now 14 and 9 %).
 - Open: card-only layout leaves the lower third empty; some cards stay half empty for >1 s (pinch and tips list);
   presenter never leaves the centre (P1 moves to one side at 16–18 s). Captions of long words: fixed in the template
@@ -39,6 +44,9 @@ Code: `engine/paper.py`, template `engine/samples/paper_ears.py`. Where the v2 p
 ## Sources studied (stills + frame-difference measurement; audio not analysed)
 | ID | Video | Views when studied | Big picture changes | Nearly still |
 |----|-------|--------------------|---------------------|--------------|
+| K11 | Kurzgesagt, "There Is a Secret World Beneath Your Feet!" /shorts/Lz9FwIaCNIE (2026-12-22) | n/a | 29 in 76 s | 10 % |
+| Z14 | Zack D. Films, "Why The Empire State Building Has A Mast" /shorts/aqI-PuWGJi0 (2026-12-22) | n/a | 55 in 35 s | 0 % |
+| K10 | Kurzgesagt, "What Happens If We Spin the Earth Twice as Fast?" /shorts/hCkyIuXEGGk (2026-12-22) | n/a | 26 in 82 s | 7 % |
 | Z13 | Zack D. Films, "Husband Builds Rotating House For His Wife" /shorts/Mgy7moopq5E (2026-12-18) | 1.2 M | 39 in 33 s (first 33 s measured) | 0 % |
 | Z12 | Zack D. Films, "Why Alaskan Mud Flats Are So Dangerous" /shorts/sCt5wtDDwnY (2026-12-17) | 2.4 M | 33 in 32 s | 0 % |
 | K9 | Kurzgesagt, "How Stress Changes Your Brain" /shorts/IvtsVHzMLwY (2026-12-17) | 2.1 M | 41 in 70 s | 11 % |
@@ -93,6 +101,11 @@ Code: `engine/paper.py`, template `engine/samples/paper_ears.py`. Where the v2 p
 - [ ] Facts checked; nothing scary; no third-party characters or brands.
 
 ## Learning log (newest first; max. 2 changes per day)
+- 2026-12-22 (research run): measured K10, K11, Z14 (table). Pace is the gap: 0.3–1.6 big changes per second vs 0.23 for
+  our v3. Added `swap` (V9: hard cuts inside a card) and `bars` (V10) to `engine/paper.py`; checked on a probe sheet
+  (/tmp/probe.png), not yet used in an episode, template unchanged. Seen, not yet rules: K10 holds the hook title 3 s while
+  the globe visibly spins; Z14 keeps a moving 3D camera in every shot and a small one-line caption; K11 opens with the
+  boot stomping into soil, then the camera drops underground. Windsor not queried (reads were paused) → no numbers (unsicher).
 - 2026-12-18 (research run, short): browser pane was hidden, frame grids came out black, so only frame-difference was
   measured (Z13: 39 big changes in 33 s, 0 % still – same ~70/min pace as other Zack D. videos; our v3 is ~15/min).
   Change: template caption auto-fit for long words (Open item from 2026-12-17). Not yet in a posted video; checked by
