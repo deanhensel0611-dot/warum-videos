@@ -117,3 +117,6 @@ Add new ideas at the bottom. Pick only questions with a clear, well-established 
 - [x] How do sharks find hidden prey? → ep_112
 - [x] Why does paper turn yellow? → ep_113
 - [x] Why do doorknobs shock us? → ep_114
+- [x] Why do we always see the same side of the Moon? → ep_115_why_do_we_always_see_the_same_side_of_the_moon
+- [x] Why do airplanes leave white trails? → ep_116_why_do_airplanes_leave_white_trails
+- [x] Why do your fingers wrinkle in water? → ep_117_why_do_your_fingers_wrinkle_in_water
