@@ -36,6 +36,10 @@ Code: `engine/paper.py`, template `engine/samples/paper_ears.py`. Where the v2 p
   change per ~2 s overall (niche videos 0.4–1.6 per s, ours 0.23). [K10 4.6–34.6 s; Z14 4.6–27 s (every 0.4 s); K11 7–37 s]
 - V10. Amounts as paper bars: `bars(c, age, [(label, 0..1, colour, shown), ...], unit)` (2–3 rows, grow one after the
   other, value pops at the end) instead of only a dial. [K11 49–57 s]
+- V11. Name things with a pointing label: `tag(c, age, 'Isobutane', x, y, tx, ty, colour, delay=…)` inside a card; it pops
+  in on the word. One tag per beat, ≤ 12 characters. [K12 15 s]
+- V12. Single-object beats: `hero(c, age, fn)` puts ONE object alone on a full colour field (pop-in, then breathing) as a
+  `swap` beat; change the field colour every beat (blue → white → purple → teal → magenta). [K12 20 s, 28 s, 36 s, 45 s]
 - Targets: `motion.py` bigChanges ≥ 12 per 60 s, nearlyStill ≤ 10 % of samples (ears sample now 14 and 9 %).
 - Open: card-only layout leaves the lower third empty; some cards stay half empty for >1 s (pinch and tips list);
   presenter never leaves the centre (P1 moves to one side at 16–18 s). Captions of long words: fixed in the template
@@ -44,6 +48,9 @@ Code: `engine/paper.py`, template `engine/samples/paper_ears.py`. Where the v2 p
 ## Sources studied (stills + frame-difference measurement; audio not analysed)
 | ID | Video | Views when studied | Big picture changes | Nearly still |
 |----|-------|--------------------|---------------------|--------------|
+| Z16 | Zack D. Films, "How The Fake Bounce Trick Works" /shorts/f4maj812xzQ (2026-12-24) | n/a | 40 in 26 s | 0 % |
+| Z15 | Zack D. Films, "Why Airplane Bathrooms Have Ashtrays" /shorts/l6wc3_g3phc (2026-12-24) | n/a | 34 in 30 s | 0 % |
+| K12 | Kurzgesagt, "Cool Down Your Room... With a FRIDGE?" /shorts/NKeZ_HRk_O8 (2026-12-24) | n/a | 22 in 72 s | 28 % |
 | K11 | Kurzgesagt, "There Is a Secret World Beneath Your Feet!" /shorts/Lz9FwIaCNIE (2026-12-22) | n/a | 29 in 76 s | 10 % |
 | Z14 | Zack D. Films, "Why The Empire State Building Has A Mast" /shorts/aqI-PuWGJi0 (2026-12-22) | n/a | 55 in 35 s | 0 % |
 | K10 | Kurzgesagt, "What Happens If We Spin the Earth Twice as Fast?" /shorts/hCkyIuXEGGk (2026-12-22) | n/a | 26 in 82 s | 7 % |
@@ -101,6 +108,12 @@ Code: `engine/paper.py`, template `engine/samples/paper_ears.py`. Where the v2 p
 - [ ] Facts checked; nothing scary; no third-party characters or brands.
 
 ## Learning log (newest first; max. 2 changes per day)
+- 2026-12-24 (research run): measured Z15, Z16, K12 (table; frame grids worked in the pane). Seen: K12 holds the hook title
+  ~3 s over a character that blinks and sweats, then every beat is one object on its own full colour field (aubergine on
+  purple 20 s, tagged molecule 15 s, thermometer with eyes 36 s); Z15 cuts the camera every ~0.5–1 s, caption small in the
+  lower third, a close reaction face (hand on chin) at 2 s, then single objects (sign + ashtray) at 8 s. Added `tag` (V11) and
+  `hero` (V12) to `engine/paper.py`; checked on a probe sheet (/tmp/probe/p.png), not yet used in an episode, template
+  unchanged. Windsor not queried (reads were paused earlier) → no numbers (unsicher).
 - 2026-12-22 (research run): measured K10, K11, Z14 (table). Pace is the gap: 0.3–1.6 big changes per second vs 0.23 for
   our v3. Added `swap` (V9: hard cuts inside a card) and `bars` (V10) to `engine/paper.py`; checked on a probe sheet
   (/tmp/probe.png), not yet used in an episode, template unchanged. Seen, not yet rules: K10 holds the hook title 3 s while

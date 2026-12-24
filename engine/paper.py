@@ -385,6 +385,27 @@ def swap(c, age, beats, draw_bg=None):
             x = lerp(-60, 1000, ease_in_out(u))
             sheet(c, jag([(x - 90, 250), (x + 20, 250), (x + 20, 980), (x - 90, 980)], 7, 20, 400 + i), '#f8f5ee', 10, 70)
 
+# ---------------- tag + hero (added 2026-12-24) ----------------
+def tag(c, age, s, x, y, tx, ty, hexcol='#3d5a80', delay=0.0, size=40, seed=31):
+    """Name label that points at a thing (K12 15 s "Isobutane" tag on the molecule). Paper strip with a torn pointer from
+    (x, y) to the target (tx, ty); pops in with a little overshoot `delay` seconds after the card starts."""
+    k = ease_back(clamp((age - delay) / 0.32))
+    if k <= 0: return
+    dx, dy = tx - x, ty - y; d = math.hypot(dx, dy) + 1e-6
+    nx, ny = -dy / d * 11, dx / d * 11
+    c.save(); c.translate(x, y); c.scale(k, k); c.translate(-x, -y)
+    sheet(c, jag([(x + nx, y + ny), (tx, ty), (x - nx, y - ny)], 1.2, 40, seed), hexcol, 5, 60)
+    c.restore()
+    strip(c, s, x, y, size, k, -2.0, hexcol, '#fbf8f1', seed)
+
+def hero(c, age, fn, cx=540, cy=615, scale=1.0, delay=0.0):
+    """One object alone on a colour field (K12 20 s: a single aubergine on purple). Calls fn() drawn around (0, 0); it
+    pops in with overshoot and then breathes slightly so the beat never freezes. Combine with `swap` beats."""
+    k = ease_back(clamp((age - delay) / 0.38)) * scale
+    if k <= 0: return
+    br = 1 + 0.018 * math.sin(age * 3.1)
+    c.save(); c.translate(cx, cy); c.rotate(1.6 * math.sin(age * 2.2)); c.scale(k * br, k * br); fn(); c.restore()
+
 def bars(c, age, rows, unit='', seed=500):
     """Compare amounts: each row = (label, value 0..1, hexcol, text shown at the end). The bars grow one after the
     other (0.7 s each) on a paper tray. Draw inside a card; rows 2-3 (4 is tight)."""
