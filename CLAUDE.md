@@ -205,3 +205,12 @@ Runs in every daily run without asking Dean. Needs his Mac on with the Claude de
 - YouTube Plan A: Zeit per JS (`ytcp-visibility-scheduler tp-yt-paper-input input` fokussieren+klicken, dann `tp-yt-paper-item` mit Text), Datum per Klick auf den Kalendertag (Koordinaten (278,446) = Tag 24). `#done-button` ist bis zum Ende des Uploads aria-disabled=true → warten. Slots: ep_115 12-23 14:00 NY (=12-24 04:00 JST) TJZreWt0xl4, ep_116 16:00 (06:00 JST) bhAHd_nSRDw, ep_117 18:00 (08:00 JST) yDaN-fb7Sqg. Nächste freie YouTube-Slots: 12-24 NY 14/16/18.
 - TikTok: Chrome weiter als **simplfacts** angemeldet → ep_112–117 NICHT auf TikTok. 10-MB-Dateien (zweistufig kodiert, `-passlogfile` VOR dem Ausgabenamen) lagen bereit.
 - Media-Repo: v/ enthält jetzt ep_112–117; löschen, sobald live (23./24.12.).
+
+## Erfahrungen (2026-12-25, ep_118–120 Popcorn, Zwiebeln, Brotteig)
+- topics.md war wieder leer → 3 Themen ergänzt (keine offenen mehr). Vögel/Sehnenmechanismus verworfen (Quellen widersprechen sich, BirdNote 2021).
+- Folgen per Generator aus ep_117 (Kopf, ACT, Layout, Ton übernehmen; Zeilen, Karten, Meter, Washes neu). Stolperfallen: (1) `lib.tts` cached `v<i>.wav` im Ausgabeordner → vor jedem Neu-Rendern mit neuem Text `rm v*.wav`; (2) `swap(...)` crasht im Voll-Render bei age<0 → erste Beat-Startzeit `-1` statt `0` (Stills fangen das nicht); (3) Hook-Streifen `st_` in der Hook-Karte bei y≈930 setzen, sonst überlappt er mit dem Titel (Closeup-Zoom).
+- Lautheit nach Render −14,9 → +1 dB mit alimiter = −14,1.
+- YouTube Plan A: Standarddatum im Zeitplan war schon der Folgetag (JST); nur Uhrzeit per `tp-yt-paper-item` setzen (04:00/06:00/08:00 JST = 14/16/18 Uhr NY am 12-25). Nach `#done-button` NICHT sofort navigieren: wenn der Upload noch läuft, bleibt ein „Upload unterbrochen"-Entwurf zurück (musste gelöscht und neu hochgeladen werden). Erst warten, bis `ytcp-video-upload-progress` „Vorabprüfung abgeschlossen" zeigt.
+- TikTok 12-25: Chrome war als **simplfacts** angemeldet → TikTok übersprungen, ep_118–120 NICHT auf TikTok (ep_112–117 ebenfalls nicht).
+- Ordner „Video automatatiom" nicht verbunden.
+- Media-Repo: v/ enthält ep_118–120 (live 26.12. JST) sowie ep_112–117 und mint; erst löschen, wenn live.
