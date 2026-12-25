@@ -40,6 +40,11 @@ Code: `engine/paper.py`, template `engine/samples/paper_ears.py`. Where the v2 p
   in on the word. One tag per beat, ≤ 12 characters. [K12 15 s]
 - V12. Single-object beats: `hero(c, age, fn)` puts ONE object alone on a full colour field (pop-in, then breathing) as a
   `swap` beat; change the field colour every beat (blue → white → purple → teal → magenta). [K12 20 s, 28 s, 36 s, 45 s]
+- V13. Big numbers count up: `stat(c, age, 180000, 'Preventable cases', hexcol, x, y)` – paper pill, number counts
+  from 0 in ~1 s, label strip above (≤ 28 characters). Use it where the story has one striking figure; only figures
+  from a checked source. [K13 22 s "180,000"; K13 40 s "~25 %" with arrow]
+- V14. Flow shown as chevrons on the object: `flow(c, age, x0, y0, x1, y1, hexcol)` streams paper chevrons along a line
+  (one flow per card, over the object that moves or is pushed). [Z17 19–29 s; same idea as older rule 13]
 - Targets: `motion.py` bigChanges ≥ 12 per 60 s, nearlyStill ≤ 10 % of samples (ears sample now 14 and 9 %).
 - Open: card-only layout leaves the lower third empty; some cards stay half empty for >1 s (pinch and tips list);
   presenter never leaves the centre (P1 moves to one side at 16–18 s). Captions of long words: fixed in the template
@@ -48,6 +53,8 @@ Code: `engine/paper.py`, template `engine/samples/paper_ears.py`. Where the v2 p
 ## Sources studied (stills + frame-difference measurement; audio not analysed)
 | ID | Video | Views when studied | Big picture changes | Nearly still |
 |----|-------|--------------------|---------------------|--------------|
+| Z17 | Zack D. Films, "How Air Pressure Traps A Ping-Pong Ball" /shorts/blaPTRIahfY (2026-12-25) | n/a | 30 in 30 s | 0 % |
+| K13 | Kurzgesagt, "Something in Your Kitchen Could Save Millions of Lives!" /shorts/3X0UcSRQOY4 (2026-12-25) | n/a | 44 in 70 s | 7 % |
 | Z16 | Zack D. Films, "How The Fake Bounce Trick Works" /shorts/f4maj812xzQ (2026-12-24) | n/a | 40 in 26 s | 0 % |
 | Z15 | Zack D. Films, "Why Airplane Bathrooms Have Ashtrays" /shorts/l6wc3_g3phc (2026-12-24) | n/a | 34 in 30 s | 0 % |
 | K12 | Kurzgesagt, "Cool Down Your Room... With a FRIDGE?" /shorts/NKeZ_HRk_O8 (2026-12-24) | n/a | 22 in 72 s | 28 % |
@@ -108,6 +115,12 @@ Code: `engine/paper.py`, template `engine/samples/paper_ears.py`. Where the v2 p
 - [ ] Facts checked; nothing scary; no third-party characters or brands.
 
 ## Learning log (newest first; max. 2 changes per day)
+- 2026-12-25 (research run): measured Z17 and K13 (table; frame grids worked). Seen: Z17 starts with the object (ball)
+  held in a hand at 0.1 s and cuts the camera every ~0.4 s in the first 3 s (hand close-up, into the funnel, face from above),
+  then ends on macro shots of the mechanism with chevrons and particles on the object; K13 holds the hook title 3.5 s over a
+  character with eyes, then each beat is a new colour field with one object or one big number (180,000). Added `stat`
+  (V13) and `flow` (V14) to `engine/paper.py`; checked on a probe sheet (/tmp/probe/p2.png), not yet used in an episode,
+  template unchanged. Windsor not queried (reads paused earlier) → no numbers (unsicher).
 - 2026-12-24 (research run): measured Z15, Z16, K12 (table; frame grids worked in the pane). Seen: K12 holds the hook title
   ~3 s over a character that blinks and sweats, then every beat is one object on its own full colour field (aubergine on
   purple 20 s, tagged molecule 15 s, thermometer with eyes 36 s); Z15 cuts the camera every ~0.5–1 s, caption small in the

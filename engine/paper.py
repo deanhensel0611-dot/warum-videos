@@ -421,6 +421,38 @@ def bars(c, age, rows, unit='', seed=500):
             pk = ease_back(clamp((age - 0.25 - r * 0.7 - 0.7) / 0.3), 2)
             strip(c, shown + unit, min(200 + w + 90, 800), y - 4, 52, pk, (-2, 2)[r % 2], seed=seed + 20 + r)
 
+
+# ---------------- stat + flow (added 2026-12-25) ----------------
+def stat(c, age, value, label, hexcol='#c65a3a', x=540, y=520, size=150, delay=0.0, unit='', fmt='{:,}'):
+    """Big number that counts up (K13 22 s "180,000" on a pill, label above). Paper pill with the number in cream,
+    `label` (<= 28 characters) on a strip above it. Draw inside a card; value is an int or float."""
+    a = age - delay
+    if a <= 0: return
+    k = ease_back(clamp(a / 0.35))
+    v = value * ease_out(clamp((a - 0.1) / 1.1))
+    s = (fmt.format(int(round(v))) if isinstance(value, int) else fmt.format(v)) + unit
+    w = max(380, 0.62 * size * len(s) + 90)
+    c.save(); c.translate(x, y); c.scale(k, k); c.translate(-x, -y)
+    sheet(c, rect(x - w / 2, y - size * 0.62, x + w / 2, y + size * 0.62, 3, 77), hexcol, 12, 80)
+    text(c, s, x, y + size * 0.36, size, '#fbf8f1')
+    c.restore()
+    strip(c, label, x, y - size * 0.62 - 54, 44, k, -2.0, seed=78)
+
+def flow(c, age, x0, y0, x1, y1, hexcol='#fbf8f1', n=5, size=78, speed=0.9, seed=60):
+    """Chevrons that stream along a line (Z17 19-29 s: arrows on the ball and funnel, Z11 6 s). They move from
+    (x0, y0) to (x1, y1) and loop, fading in/out at the ends; paper cut-outs with a slight shadow. One flow per card."""
+    ang = math.atan2(y1 - y0, x1 - x0)
+    for i in range(n):
+        u = (age * speed + i / n) % 1.0
+        a = min(1.0, 3.2 * math.sin(math.pi * u))
+        if a < 0.05: continue
+        px, py = lerp(x0, x1, u), lerp(y0, y1, u)
+        c.save(); c.translate(px, py); c.rotate(math.degrees(ang)); c.scale(a, a)
+        d = size
+        pts = [(-d * .5, -d * .6), (d * .3, 0), (-d * .5, d * .6), (-d * .15, 0)]
+        sheet(c, jag(pts, 0.8, 30, seed + i), hexcol, 4, 55, grain=False)
+        c.restore()
+
 # ---------------- paper foley (all noise based, no music) ----------------
 rng = np.random.default_rng(7)
 
